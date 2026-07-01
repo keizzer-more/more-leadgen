@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -8,20 +8,33 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
+
+[data-theme="dark"] {
   --bg: #0C0C0C;
   --card: #141414;
   --card2: #1A1A1A;
   --border: #242424;
+  --white: #FFFFFF;
+  --gray: #888888;
+  --gray-dim: #333333;
+}
+[data-theme="light"] {
+  --bg: #F5F5F5;
+  --card: #FFFFFF;
+  --card2: #F0F0F0;
+  --border: #E0E0E0;
+  --white: #111111;
+  --gray: #666666;
+  --gray-dim: #DDDDDD;
+}
+
+:root {
   --green: #AAFF00;
   --green-dim: rgba(170,255,0,0.12);
   --green-mid: rgba(170,255,0,0.25);
   --orange: #FF6B35;
   --orange-dim: rgba(255,107,53,0.12);
   --orange-mid: rgba(255,107,53,0.25);
-  --white: #FFFFFF;
-  --gray: #888888;
-  --gray-dim: #333333;
   --priority: #FF6B35;
   --engaged: #AAFF00;
   --warm: #FFB800;
@@ -30,20 +43,19 @@
   --converted: #00D1A0;
   --skipped: #444444;
 }
+
 html, body { height: 100%; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; background: var(--bg); color: var(--white); overflow: hidden; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; background: var(--bg); color: var(--white); overflow: hidden; transition: background 0.2s, color 0.2s; }
 [x-cloak] { display: none !important; }
 
-/* Scrollbar */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
 
-/* Layout */
 .app { display: flex; flex-direction: column; height: 100vh; }
 
-/* Top bar */
-.topbar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+/* TOP BAR */
+.topbar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--bg); }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: 8px; }
 .logo-mark { width: 34px; height: 34px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .logo-mark svg { width: 18px; height: 18px; }
@@ -58,43 +70,39 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter'
 .nav-pill .badge { background: var(--green); color: #000; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 100px; min-width: 18px; text-align: center; }
 
 .topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-.search-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; color: var(--gray); transition: all 0.15s; }
-.search-btn:hover { color: var(--white); border-color: #444; }
+.theme-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; color: var(--gray); transition: all 0.15s; }
+.theme-btn:hover { color: var(--white); border-color: #444; }
 .user-chip { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 5px 12px 5px 6px; }
 .user-avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #66bb00); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #000; }
 .user-name { font-size: 12px; font-weight: 500; color: var(--white); }
-.user-handle { font-size: 11px; color: var(--gray); }
 .read-only-badge { background: var(--orange-dim); border: 1px solid rgba(255,107,53,0.3); color: var(--orange); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 100px; letter-spacing: 0.05em; }
 
-/* Filter bar */
-.filterbar { display: flex; align-items: center; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+/* FILTER BAR */
+.filterbar { display: flex; align-items: center; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--bg); flex-wrap: wrap; }
 .filter-chip { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 6px 12px; font-size: 12px; color: var(--gray); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
 .filter-chip select { background: transparent; border: none; outline: none; font-size: 12px; color: inherit; font-family: inherit; cursor: pointer; appearance: none; }
 .filter-chip:hover { border-color: #444; color: var(--white); }
 .filter-chip.active { border-color: rgba(170,255,0,0.4); background: var(--green-dim); color: var(--green); }
-.filter-sep { margin-left: auto; }
+.filter-sep { flex: 1; }
 .refresh-btn { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 6px 14px; font-size: 12px; color: var(--gray); cursor: pointer; transition: all 0.15s; }
 .refresh-btn:hover { color: var(--white); border-color: #444; }
+.btn-generate { display: flex; align-items: center; gap: 6px; background: var(--green); border: none; border-radius: 100px; padding: 6px 14px; font-size: 12px; font-weight: 700; color: #000; cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em; }
+.btn-generate:hover { background: #c0ff33; }
 
-/* Content */
+/* CONTENT */
 .content { flex: 1; overflow: hidden; }
 .view { display: none; height: 100%; overflow-y: auto; padding: 20px 24px; }
 .view.active { display: block; }
 
-/* DASHBOARD GRID */
-.dash-grid { display: grid; grid-template-columns: 1fr 1fr 1.5fr; grid-template-rows: auto auto; gap: 12px; }
-@media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr 1fr; } }
-
-/* Cards */
+/* CARDS */
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
 .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); }
 .card-menu { color: var(--gray); font-size: 16px; cursor: pointer; }
 
-/* KPI Metric Cards */
+/* KPI METRICS */
 .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
 .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.metric-item {}
 .metric-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); margin-bottom: 6px; }
 .metric-value { font-size: 32px; font-weight: 900; color: var(--white); line-height: 1; letter-spacing: -0.02em; }
 .metric-value.green { color: var(--green); }
@@ -105,7 +113,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter'
 .metric-indicator.neutral { color: var(--gray); }
 .mini-chart { margin-top: 10px; height: 36px; position: relative; }
 
-/* Bubble / Dot Matrix */
+/* PROGRESS BARS */
+.progress-bar-wrap { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-bar-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.4s ease; }
+.progress-bar-fill.orange { background: var(--orange); }
+
+/* BUBBLE / DOT MATRIX */
 .bubble-grid { display: flex; flex-direction: column; gap: 10px; }
 .bubble-row { display: flex; align-items: center; gap: 10px; }
 .bubble-row-label { font-size: 11px; color: var(--gray); width: 160px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -114,12 +127,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter'
 .bubble-dot.green { background: var(--green); color: #000; }
 .bubble-dot.orange { background: var(--orange); color: #fff; }
 .bubble-dot.gray { background: var(--gray-dim); color: var(--gray); }
-.bubble-dot.big { width: 32px; height: 32px; font-size: 10px; }
 .bubble-legend { display: flex; gap: 14px; margin-top: 14px; }
 .bubble-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--gray); }
 .bubble-legend-dot { width: 9px; height: 9px; border-radius: 50%; }
 
-/* Timeline / Gantt */
+/* TIMELINE */
 .timeline-rows { display: flex; flex-direction: column; gap: 10px; }
 .timeline-row { display: flex; align-items: center; gap: 12px; }
 .timeline-date { font-size: 11px; color: var(--gray); width: 50px; flex-shrink: 0; font-family: 'SF Mono', monospace; }
@@ -132,10 +144,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter'
 .timeline-avatars { display: flex; margin-left: 8px; }
 .timeline-avatar { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--card); display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; margin-left: -6px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
 .timeline-count { font-size: 11px; color: var(--gray); margin-left: 8px; flex-shrink: 0; width: 24px; text-align: right; }
-.timeline-axis { display: flex; gap: 0; margin-top: 8px; padding-left: 62px; }
-.timeline-axis span { flex: 1; font-size: 10px; color: #333; text-align: center; }
 
-/* Status pills */
+/* STATUS PILLS */
 .pill { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 100px; }
 .pill-priority { background: var(--orange-dim); color: var(--orange); }
 .pill-engaged { background: var(--green-dim); color: var(--green); }
@@ -147,10 +157,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter'
 
 /* LEADS TABLE */
 .leads-view { height: 100%; display: flex; flex-direction: column; gap: 12px; }
-.search-bar { display: flex; gap: 8px; }
-.search-input { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 9px 16px 9px 38px; font-size: 13px; color: var(--white); outline: none; position: relative; transition: border-color 0.15s; font-family: inherit; }
+.search-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.search-input { flex: 1; min-width: 180px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 9px 16px 9px 38px; font-size: 13px; color: var(--white); outline: none; position: relative; transition: border-color 0.15s; font-family: inherit; }
 .search-input:focus { border-color: rgba(170,255,0,0.4); }
-.search-wrap { position: relative; flex: 1; }
+.search-wrap { position: relative; flex: 1; min-width: 180px; }
 .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 14px; pointer-events: none; }
 .filter-select { background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 9px 16px; font-size: 12px; color: var(--gray); outline: none; cursor: pointer; font-family: inherit; transition: border-color 0.15s; appearance: none; }
 .filter-select:focus { border-color: rgba(170,255,0,0.4); color: var(--white); }
@@ -198,6 +208,47 @@ td { padding: 12px 16px; vertical-align: middle; }
 .status-done { background: var(--green-dim); color: var(--green); }
 .status-pending { background: rgba(255,184,0,0.12); color: #FFB800; }
 
+/* ANALYTICS */
+.analytics-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+.analytics-chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.chart-card canvas { max-height: 220px; }
+.analytics-kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+.analytics-kpi-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); margin-bottom: 8px; }
+.analytics-kpi-value { font-size: 36px; font-weight: 900; color: var(--white); line-height: 1; letter-spacing: -0.02em; }
+.content-perf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.content-perf-table th { text-align: left; padding: 10px 12px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); border-bottom: 1px solid var(--border); }
+.content-perf-table td { padding: 10px 12px; border-bottom: 1px solid rgba(36,36,36,0.5); color: var(--white); vertical-align: middle; }
+.content-perf-table tr:last-child td { border-bottom: none; }
+
+/* GOALS */
+.goals-grid { display: flex; flex-direction: column; gap: 16px; }
+.goals-section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.goals-section-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.goals-section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); }
+.goals-section-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.checklist-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); transition: all 0.15s; }
+.checklist-item.done { border-color: rgba(170,255,0,0.3); background: rgba(170,255,0,0.06); border-left: 3px solid var(--green); }
+.checklist-item:hover { background: var(--card2); }
+.checklist-label { font-size: 13px; color: var(--white); }
+.checklist-label.done { color: var(--green); }
+.counter-ctrl { display: flex; align-items: center; gap: 8px; }
+.counter-btn { width: 26px; height: 26px; border-radius: 50%; background: var(--card2); border: 1px solid var(--border); color: var(--white); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; font-family: inherit; }
+.counter-btn:hover { background: var(--border); }
+.counter-val { font-size: 13px; font-weight: 700; color: var(--white); min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+.counter-val.done { color: var(--green); }
+.goal-checkbox { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+.goal-checkbox.checked { background: var(--green); border-color: var(--green); color: #000; font-size: 11px; }
+.weekly-goal-row { display: flex; flex-direction: column; gap: 6px; }
+.weekly-goal-header { display: flex; align-items: center; justify-content: space-between; }
+.weekly-goal-label { font-size: 13px; color: var(--white); }
+.weekly-goal-count { font-size: 12px; color: var(--gray); font-variant-numeric: tabular-nums; }
+.insight-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.insight-q { font-size: 12px; color: var(--gray); margin-bottom: 6px; }
+.insight-textarea { width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--white); resize: none; outline: none; font-family: inherit; line-height: 1.5; transition: border-color 0.15s; }
+.insight-textarea:focus { border-color: rgba(170,255,0,0.4); }
+.insight-textarea::placeholder { color: #444; }
+
 /* INTEL */
 .intel-grid { display: flex; flex-direction: column; gap: 12px; }
 .intel-banner { background: rgba(170,255,0,0.06); border: 1px solid rgba(170,255,0,0.2); border-radius: 12px; padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; font-size: 13px; color: #ccc; }
@@ -221,10 +272,14 @@ td { padding: 12px 16px; vertical-align: middle; }
 .intel-answer.pending { color: #555; font-style: italic; }
 .intel-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .intel-tag { background: rgba(170,255,0,0.08); border: 1px solid rgba(170,255,0,0.15); color: var(--green); font-size: 11px; padding: 3px 10px; border-radius: 100px; }
+.topics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.topic-card { background: var(--card2); border-radius: 12px; padding: 14px; }
+.topic-card-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.topic-card-angle { font-size: 12px; color: var(--gray); line-height: 1.5; }
 
 /* DRAWER */
 .drawer-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; justify-content: flex-end; }
-.drawer-panel { width: 420px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; animation: slideIn 0.2s ease-out; }
+.drawer-panel { width: 440px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; animation: slideIn 0.2s ease-out; }
 @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
 .drawer-top { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; flex-shrink: 0; }
 .drawer-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #66cc00); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #000; }
@@ -234,12 +289,18 @@ td { padding: 12px 16px; vertical-align: middle; }
 .drawer-close:hover { color: var(--white); border-color: #444; }
 .drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
 .drawer-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); margin-bottom: 10px; }
-.social-btns { display: flex; gap: 8px; }
+.social-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .social-btn { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 100px; text-decoration: none; transition: all 0.15s; }
 .social-btn.li { background: rgba(10,102,194,0.15); color: #4A9EFF; border: 1px solid rgba(10,102,194,0.3); }
 .social-btn.li:hover { background: rgba(10,102,194,0.3); }
 .social-btn.xb { background: var(--card2); color: #ddd; border: 1px solid var(--border); }
 .social-btn.xb:hover { background: #2a2a2a; color: var(--white); }
+.btn-edit-links { background: transparent; border: 1px solid var(--border); border-radius: 100px; padding: 8px 16px; font-size: 12px; color: var(--gray); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.btn-edit-links:hover { color: var(--white); border-color: #444; }
+.edit-links-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.link-input { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-size: 12px; color: var(--white); outline: none; font-family: inherit; width: 100%; transition: border-color 0.15s; }
+.link-input:focus { border-color: rgba(170,255,0,0.4); }
+.link-input::placeholder { color: #444; }
 .status-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .status-btn { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px; border-radius: 100px; cursor: pointer; transition: all 0.15s; border: 1px solid var(--border); background: transparent; color: var(--gray); font-family: inherit; }
 .status-btn:hover { border-color: #444; color: var(--white); }
@@ -253,16 +314,25 @@ td { padding: 12px 16px; vertical-align: middle; }
 .notes-area { width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 13px; color: var(--white); resize: none; outline: none; font-family: inherit; line-height: 1.5; transition: border-color 0.15s; }
 .notes-area:focus { border-color: rgba(170,255,0,0.4); }
 .notes-hint { font-size: 10px; color: #444; margin-top: 4px; }
-.bio-text { font-size: 12px; color: #666; background: var(--card2); border-radius: 10px; padding: 12px; line-height: 1.6; }
-.eng-history { display: flex; flex-direction: column; gap: 8px; }
-.eng-item { background: var(--card2); border-radius: 10px; padding: 10px 14px; display: flex; align-items: flex-start; gap: 10px; }
-.eng-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
-.eng-dot.li { background: #4A9EFF; }
-.eng-dot.x  { background: var(--gray); }
-.eng-action { font-size: 12px; font-weight: 600; color: var(--white); }
-.eng-copy { font-size: 11px; color: var(--gray); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.eng-date { font-size: 10px; color: #444; margin-top: 2px; }
+.bio-text { font-size: 12px; color: var(--gray); background: var(--card2); border-radius: 10px; padding: 12px; line-height: 1.6; }
+
+/* ENGAGEMENT HISTORY in drawer */
+.eng-timeline { display: flex; flex-direction: column; gap: 0; position: relative; }
+.eng-timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.eng-event { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; position: relative; }
+.eng-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; position: relative; z-index: 1; border: 2px solid var(--border); }
+.eng-icon.li { background: rgba(10,102,194,0.15); border-color: rgba(10,102,194,0.3); }
+.eng-icon.x  { background: var(--card2); }
+.eng-icon.scraped { background: var(--green-dim); border-color: rgba(170,255,0,0.3); }
+.eng-body { flex: 1; min-width: 0; background: var(--card2); border-radius: 10px; padding: 10px 12px; }
+.eng-action-label { font-size: 12px; font-weight: 600; color: var(--white); }
+.eng-date-label { font-size: 10px; color: #444; margin-top: 2px; }
+.eng-copy-text { font-size: 11px; color: var(--gray); font-style: italic; margin-top: 5px; line-height: 1.5; }
+.eng-response { font-size: 11px; color: var(--green); margin-top: 4px; }
+.eng-post-link { font-size: 11px; color: var(--green); text-decoration: none; margin-top: 4px; display: inline-block; }
+.eng-post-link:hover { text-decoration: underline; }
 .eng-empty { font-size: 12px; color: #444; text-align: center; padding: 20px; background: var(--card2); border-radius: 10px; }
+
 .quick-log { display: flex; flex-direction: column; gap: 8px; }
 .log-select { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-size: 12px; color: var(--white); outline: none; font-family: inherit; appearance: none; width: 100%; transition: border-color 0.15s; }
 .log-select:focus { border-color: rgba(170,255,0,0.4); }
@@ -274,22 +344,32 @@ td { padding: 12px 16px; vertical-align: middle; }
 
 /* MODAL */
 .modal-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.modal { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 100%; max-width: 360px; }
-.modal-title { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 18px; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 100%; max-width: 400px; }
+.modal-title { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--white); margin-bottom: 20px; }
 .modal-input { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--white); outline: none; font-family: inherit; width: 100%; margin-bottom: 8px; transition: border-color 0.15s; }
 .modal-input:focus { border-color: rgba(170,255,0,0.4); }
 .modal-input::placeholder { color: #444; }
-.modal-actions { display: flex; gap: 8px; margin-top: 8px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 12px; }
 .btn-cancel { flex: 1; background: var(--card2); border: 1px solid var(--border); border-radius: 100px; padding: 10px; font-size: 12px; font-weight: 600; color: var(--gray); cursor: pointer; font-family: inherit; transition: all 0.15s; }
 .btn-cancel:hover { color: var(--white); }
-.btn-submit { flex: 1; background: var(--green); border: none; border-radius: 100px; padding: 10px; font-size: 12px; font-weight: 800; color: #000; cursor: pointer; font-family: inherit; letter-spacing: 0.05em; transition: background 0.15s; }
+.btn-submit { flex: 2; background: var(--green); border: none; border-radius: 100px; padding: 10px; font-size: 12px; font-weight: 800; color: #000; cursor: pointer; font-family: inherit; letter-spacing: 0.05em; transition: background 0.15s; }
 .btn-submit:hover { background: #c0ff33; }
 
-/* Content Topics */
-.topics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.topic-card { background: var(--card2); border-radius: 12px; padding: 14px; }
-.topic-card-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
-.topic-card-angle { font-size: 12px; color: var(--gray); line-height: 1.5; }
+/* PILL TOGGLE GROUP */
+.pill-toggle { display: flex; gap: 4px; background: var(--card2); border-radius: 100px; padding: 3px; border: 1px solid var(--border); }
+.pill-toggle-btn { padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: var(--gray); font-family: inherit; transition: all 0.15s; }
+.pill-toggle-btn.active { background: var(--green); color: #000; }
+
+/* GENERATE MODAL NOTE */
+.modal-note { font-size: 11px; color: var(--gray); background: var(--card2); border-radius: 8px; padding: 10px 12px; line-height: 1.5; margin-bottom: 8px; border-left: 2px solid var(--border); }
+.modal-success { font-size: 13px; color: var(--green); text-align: center; padding: 12px; background: var(--green-dim); border-radius: 10px; margin-top: 8px; }
+.modal-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); margin-bottom: 8px; margin-top: 4px; }
+
+/* DASH GRID */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr 1.5fr; grid-template-rows: auto auto; gap: 12px; }
+@media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr 1fr; } }
+
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 </style>
 </head>
 
@@ -317,6 +397,9 @@ td { padding: 12px 16px; vertical-align: middle; }
 
     <div class="topbar-right">
       <div class="read-only-badge" x-show="isVercel">READ-ONLY</div>
+      <button class="theme-btn" @click="toggleTheme()" :title="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
+        <span x-text="theme === 'dark' ? '☀️' : '🌙'"></span>
+      </button>
       <div class="user-chip">
         <div class="user-avatar">KA</div>
         <div>
@@ -326,11 +409,15 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
   </header>
 
-  <!-- FILTER BAR -->
-  <div class="filterbar">
+  <!-- FILTER BAR (leads only) -->
+  <div class="filterbar" x-show="view === 'leads'">
+    <div class="search-wrap" style="max-width:220px">
+      <span class="search-icon">⌕</span>
+      <input class="search-input" x-model="leadsSearch" @input.debounce.400ms="loadLeads(1)" placeholder="Search name or company…" style="padding-left:34px">
+    </div>
     <div class="filter-chip" :class="statusFilter !== 'all' ? 'active' : ''">
       <span>Status:</span>
-      <select x-model="statusFilter" @change="applyFilters()" style="color:inherit;padding-left:4px">
+      <select x-model="statusFilter" @change="loadLeads(1)" style="color:inherit;padding-left:4px">
         <option value="all">All</option>
         <option value="priority">Priority</option>
         <option value="new">New</option>
@@ -342,7 +429,7 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
     <div class="filter-chip" :class="industryFilter !== 'all' ? 'active' : ''">
       <span>Industry:</span>
-      <select x-model="industryFilter" @change="applyFilters()" style="color:inherit;padding-left:4px">
+      <select x-model="industryFilter" @change="loadLeads(1)" style="color:inherit;padding-left:4px">
         <option value="all">All</option>
         <template x-for="ind in industryList" :key="ind">
           <option :value="ind" x-text="ind.replace(' / ',' · ')"></option>
@@ -351,16 +438,33 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
     <div class="filter-chip" :class="tierFilter !== 'all' ? 'active' : ''">
       <span>Tier:</span>
-      <select x-model="tierFilter" @change="applyFilters()" style="color:inherit;padding-left:4px">
+      <select x-model="tierFilter" @change="loadLeads(1)" style="color:inherit;padding-left:4px">
         <option value="all">All</option>
         <option value="1">Tier 1 (ICP)</option>
         <option value="2">Tier 2</option>
         <option value="3">Tier 3</option>
       </select>
     </div>
-
-    <div class="filter-sep" style="margin-left:auto"></div>
-
+    <div class="filter-chip" :class="batchFilter !== 'all' ? 'active' : ''">
+      <span>Batch:</span>
+      <select x-model="batchFilter" @change="loadLeads(1)" style="color:inherit;padding-left:4px">
+        <option value="all">All</option>
+        <template x-for="b in batches" :key="b.id">
+          <option :value="b.id" x-text="b.date + ' (' + b.count + ')'"></option>
+        </template>
+      </select>
+    </div>
+    <div class="filter-chip">
+      <span>Sort:</span>
+      <select x-model="leadsSort" @change="loadLeads(1)" style="color:inherit;padding-left:4px">
+        <option value="status">Status</option>
+        <option value="name">Name A–Z</option>
+        <option value="date">Date Found</option>
+        <option value="tier">Tier</option>
+      </select>
+    </div>
+    <div class="filter-sep"></div>
+    <button class="btn-generate" @click="showGenerateModal = true">Generate +</button>
     <button class="refresh-btn" @click="refreshAll()" :style="loading ? 'opacity:0.5' : ''">
       <span :style="loading ? 'display:inline-block;animation:spin 0.8s linear infinite' : ''">↻</span>
       Refresh
@@ -374,30 +478,29 @@ td { padding: 12px 16px; vertical-align: middle; }
     <div class="view" :class="view === 'dashboard' ? 'active' : ''">
       <div class="dash-grid">
 
-        <!-- Leads Metrics card -->
         <div class="metric-card">
           <div class="card-header">
             <span class="card-title">Lead Pipeline</span>
             <span class="card-menu">···</span>
           </div>
           <div class="metric-grid">
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Total Leads</div>
               <div class="metric-value" x-text="analytics.totals?.total ?? '—'"></div>
-              <div class="metric-indicator up">▲ 93 this week</div>
+              <div class="metric-indicator up">▲ This week</div>
             </div>
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Priority</div>
               <div class="metric-value orange" x-text="analytics.totals?.priority ?? '—'"></div>
               <div class="metric-indicator neutral">Top ICP focus</div>
             </div>
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Engaged</div>
               <div class="metric-value green" x-text="analytics.totals?.engaged ?? '—'"></div>
               <div class="metric-indicator up" x-show="analytics.totals?.engaged > 0">Active</div>
               <div class="metric-indicator neutral" x-show="!analytics.totals?.engaged">Not started</div>
             </div>
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Warm</div>
               <div class="metric-value" x-text="analytics.totals?.warm ?? '—'"></div>
               <div class="metric-sub">+ <span x-text="analytics.totals?.converted ?? 0"></span> converted</div>
@@ -405,29 +508,28 @@ td { padding: 12px 16px; vertical-align: middle; }
           </div>
         </div>
 
-        <!-- Activity Metrics card -->
         <div class="metric-card">
           <div class="card-header">
             <span class="card-title">Engagement</span>
             <span class="card-menu">···</span>
           </div>
           <div class="metric-grid">
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Actions Taken</div>
               <div class="metric-value green" x-text="analytics.totals?.total_engagements ?? '—'"></div>
               <div class="metric-indicator up">LinkedIn + X</div>
             </div>
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Connects</div>
               <div class="metric-value" x-text="analytics.engagements_by_type?.linkedin_connect ?? 0"></div>
               <div class="metric-sub">LinkedIn</div>
             </div>
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Follows</div>
               <div class="metric-value" x-text="analytics.engagements_by_type?.follow ?? 0"></div>
               <div class="metric-sub">X + LinkedIn</div>
             </div>
-            <div class="metric-item">
+            <div>
               <div class="metric-label">Following</div>
               <div class="metric-value" x-text="analytics.totals?.following ?? 0"></div>
               <div class="metric-sub">In pipeline</div>
@@ -435,7 +537,7 @@ td { padding: 12px 16px; vertical-align: middle; }
           </div>
         </div>
 
-        <!-- Activity Timeline (Gantt) -->
+        <!-- Activity Timeline -->
         <div class="card" style="grid-row: span 2;">
           <div class="card-header">
             <span class="card-title">Activity Timeline</span>
@@ -444,15 +546,12 @@ td { padding: 12px 16px; vertical-align: middle; }
               <span><span style="color:var(--orange)">●</span> X</span>
             </div>
           </div>
-
           <div class="timeline-rows">
             <template x-for="(row, idx) in timelineRows" :key="row.date">
               <div class="timeline-row">
                 <div class="timeline-date" x-text="row.date"></div>
                 <div class="timeline-bar-wrap">
-                  <div class="timeline-bar"
-                       :class="row.color"
-                       :style="'width:' + row.pct + '%; min-width:' + (row.count > 0 ? '40px' : '0') + ';'">
+                  <div class="timeline-bar" :class="row.color" :style="'width:' + row.pct + '%; min-width:' + (row.count > 0 ? '40px' : '0') + ';'">
                     <span x-show="row.count > 0" x-text="row.count"></span>
                   </div>
                 </div>
@@ -468,7 +567,7 @@ td { padding: 12px 16px; vertical-align: middle; }
           </div>
         </div>
 
-        <!-- Industry Bubble Chart -->
+        <!-- Industry Bubbles -->
         <div class="card" style="grid-column: span 2;">
           <div class="card-header">
             <span class="card-title">Industry Distribution</span>
@@ -506,21 +605,6 @@ td { padding: 12px 16px; vertical-align: middle; }
         </div>
       </div>
 
-      <!-- Search + Sort -->
-      <div class="search-bar">
-        <div class="search-wrap">
-          <span class="search-icon">⌕</span>
-          <input class="search-input" x-model="leadsSearch" @input.debounce.400ms="loadLeads(1)" placeholder="Search name or company…">
-        </div>
-        <select class="filter-select" x-model="leadsSort" @change="loadLeads(1)">
-          <option value="status">Sort: Status</option>
-          <option value="name">Sort: Name A–Z</option>
-          <option value="date">Sort: Date Found</option>
-          <option value="tier">Sort: Tier</option>
-        </select>
-      </div>
-
-      <!-- Table -->
       <div class="table-wrap">
         <table>
           <thead>
@@ -552,7 +636,7 @@ td { padding: 12px 16px; vertical-align: middle; }
                 <td>
                   <span class="pill" :class="'pill-' + (lead.status || 'new')" x-text="lead.status || 'new'"></span>
                 </td>
-                <td style="font-size:11px;color:#444" x-text="lead.date_found || '—'"></td>
+                <td style="font-size:11px;color:#444;font-variant-numeric:tabular-nums" x-text="lead.date_found || '—'"></td>
                 <td @click.stop>
                   <a x-show="lead.linkedin_url" :href="lead.linkedin_url" target="_blank" class="social-link li">in</a>
                   <a x-show="lead.x_url" :href="lead.x_url" target="_blank" class="social-link x">𝕏</a>
@@ -610,7 +694,7 @@ td { padding: 12px 16px; vertical-align: middle; }
                 <span style="color:var(--gray)"> · </span>
                 <span class="activity-lead" x-text="eng.lead_name" @click="openLead(eng.lead_name)"></span>
               </div>
-              <div class="activity-copy" x-show="eng.copy_used" x-text="'\"' + eng.copy_used + '\"'"></div>
+              <div class="activity-copy" x-show="eng.copy_used" x-text="'&quot;' + eng.copy_used + '&quot;'"></div>
               <div class="activity-meta">
                 <span x-text="eng.date"></span>
                 <a x-show="eng.post_url" :href="eng.post_url" target="_blank" style="color:var(--green);font-size:11px">View post ↗</a>
@@ -621,6 +705,184 @@ td { padding: 12px 16px; vertical-align: middle; }
           </div>
         </template>
         <div x-show="engagements.length === 0" style="text-align:center;color:#444;padding:60px 20px;font-size:13px">No engagements logged. Start reaching out to your priority leads!</div>
+      </div>
+    </div>
+
+    <!-- ══════════ ANALYTICS ══════════ -->
+    <div class="view" :class="view === 'analytics' ? 'active' : ''">
+      <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:16px">Analytics</div>
+
+      <!-- Row 1: KPI cards -->
+      <div class="analytics-kpi-grid" style="margin-bottom:12px">
+        <div class="analytics-kpi-card">
+          <div class="analytics-kpi-label">Total Leads</div>
+          <div class="analytics-kpi-value" x-text="analytics.totals?.total ?? '—'"></div>
+        </div>
+        <div class="analytics-kpi-card">
+          <div class="analytics-kpi-label">Priority Leads</div>
+          <div class="analytics-kpi-value" style="color:var(--orange)" x-text="analytics.totals?.priority ?? '—'"></div>
+        </div>
+        <div class="analytics-kpi-card">
+          <div class="analytics-kpi-label">Engagements</div>
+          <div class="analytics-kpi-value" style="color:var(--green)" x-text="analytics.totals?.total_engagements ?? '—'"></div>
+        </div>
+        <div class="analytics-kpi-card">
+          <div class="analytics-kpi-label">Data Quality Score</div>
+          <div class="analytics-kpi-value" x-text="analyticsDetailed.data_quality_score ? analyticsDetailed.data_quality_score + '%' : '—'"></div>
+        </div>
+      </div>
+
+      <!-- Row 2: Line + HBar charts -->
+      <div class="analytics-chart-grid">
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">Leads Discovered Over Time</span></div>
+          <canvas id="chartLeadsOverTime"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">Pipeline Status</span></div>
+          <canvas id="chartPipelineStatus"></canvas>
+        </div>
+      </div>
+
+      <!-- Row 3: Doughnut + Bar -->
+      <div class="analytics-chart-grid">
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">Industry Distribution</span></div>
+          <canvas id="chartIndustryDoughnut"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">Engagement Activity</span></div>
+          <canvas id="chartEngagementBar"></canvas>
+        </div>
+      </div>
+
+      <!-- Row 4: Content Performance -->
+      <div class="chart-card" x-show="analyticsDetailed.content_performance?.length" style="margin-top:0">
+        <div class="card-header"><span class="card-title">Content Performance</span></div>
+        <div style="overflow-x:auto">
+          <table class="content-perf-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Platform</th>
+                <th>Content</th>
+                <th>Reactions</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(post, idx) in (analyticsDetailed.content_performance || [])" :key="idx">
+                <tr>
+                  <td style="font-size:11px;color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap" x-text="post.date"></td>
+                  <td>
+                    <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px" :style="post.platform === 'linkedin' ? 'background:rgba(10,102,194,0.15);color:#4A9EFF' : 'background:var(--card2);color:var(--gray)'" x-text="post.platform === 'linkedin' ? 'LinkedIn' : 'X'"></span>
+                  </td>
+                  <td style="max-width:300px;font-size:12px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" x-text="post.content_preview || post.content || '—'"></td>
+                  <td style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums" x-text="post.reactions ?? '—'"></td>
+                  <td><a x-show="post.url" :href="post.url" target="_blank" style="font-size:11px;color:var(--green);text-decoration:none">View ↗</a></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ GOALS ══════════ -->
+    <div class="view" :class="view === 'goals' ? 'active' : ''">
+      <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:16px">Goals</div>
+
+      <div class="goals-grid">
+
+        <!-- TODAY'S CHECKLIST -->
+        <div class="goals-section">
+          <div class="goals-section-header">
+            <span class="goals-section-title">Today's Checklist</span>
+            <span style="font-size:11px;color:var(--gray)" x-text="new Date().toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})"></span>
+          </div>
+          <div class="goals-section-body">
+            <!-- Comments counter (target 7) -->
+            <div class="checklist-item" :class="(goalsToday.comments_count || 0) >= 7 ? 'done' : ''">
+              <span class="checklist-label" :class="(goalsToday.comments_count || 0) >= 7 ? 'done' : ''">Leave 7 comments on ICP posts</span>
+              <div class="counter-ctrl">
+                <button class="counter-btn" @click="markGoalDone('comments_count', Math.max(0, (goalsToday.comments_count || 0) - 1))">−</button>
+                <span class="counter-val" :class="(goalsToday.comments_count || 0) >= 7 ? 'done' : ''" x-text="(goalsToday.comments_count || 0) + '/7'"></span>
+                <button class="counter-btn" @click="markGoalDone('comments_count', (goalsToday.comments_count || 0) + 1)">+</button>
+              </div>
+            </div>
+            <!-- Checkbox items -->
+            <template x-for="(item, idx) in dailyChecklistItems" :key="idx">
+              <div class="checklist-item" :class="goalsToday['check_' + idx] ? 'done' : ''">
+                <span class="checklist-label" :class="goalsToday['check_' + idx] ? 'done' : ''" x-text="item"></span>
+                <div class="goal-checkbox" :class="goalsToday['check_' + idx] ? 'checked' : ''" @click="markGoalDone('check_' + idx, !goalsToday['check_' + idx])">
+                  <span x-show="goalsToday['check_' + idx]">✓</span>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- WEEKLY TARGETS -->
+        <div class="goals-section">
+          <div class="goals-section-header">
+            <span class="goals-section-title">Weekly Targets</span>
+          </div>
+          <div class="goals-section-body">
+            <template x-for="goal in weeklyGoals" :key="goal.label">
+              <div class="weekly-goal-row">
+                <div class="weekly-goal-header">
+                  <span class="weekly-goal-label" x-text="goal.label"></span>
+                  <span class="weekly-goal-count" x-text="(getGoalCurrent(goal.key) || 0) + ' / ' + goal.target"></span>
+                </div>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill" :style="'width:' + Math.min(100, Math.round(((getGoalCurrent(goal.key) || 0) / goal.target) * 100)) + '%'"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- MONTHLY PIPELINE -->
+        <div class="goals-section">
+          <div class="goals-section-header">
+            <span class="goals-section-title">Monthly Pipeline</span>
+          </div>
+          <div class="goals-section-body">
+            <template x-for="goal in monthlyGoals" :key="goal.label">
+              <div class="weekly-goal-row">
+                <div class="weekly-goal-header">
+                  <span class="weekly-goal-label" x-text="goal.label"></span>
+                  <span class="weekly-goal-count" x-text="(getGoalCurrent(goal.key) || 0) + ' / ' + goal.target"></span>
+                </div>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill orange" :style="'width:' + Math.min(100, Math.round(((getGoalCurrent(goal.key) || 0) / goal.target) * 100)) + '%'"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- MARKET INSIGHTS LOG -->
+        <div class="goals-section">
+          <div class="goals-section-header" @click="insightsOpen = !insightsOpen" style="cursor:pointer">
+            <span class="goals-section-title">Market Insights Log</span>
+            <span style="color:var(--gray);font-size:12px;transition:transform 0.2s" :style="insightsOpen ? 'transform:rotate(180deg)' : ''">▾</span>
+          </div>
+          <div x-show="insightsOpen">
+            <div class="goals-section-body">
+              <template x-for="(q, idx) in dailyInsightQuestions" :key="idx">
+                <div class="insight-item">
+                  <div class="insight-q" x-text="(idx + 1) + '. ' + q"></div>
+                  <textarea class="insight-textarea" rows="2"
+                    :placeholder="'Your answer for today...'"
+                    x-model="insightAnswers[idx]"
+                    @blur="saveInsight(idx, insightAnswers[idx])"></textarea>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -654,7 +916,7 @@ td { padding: 12px 16px; vertical-align: middle; }
                 <div class="intel-q">
                   <div class="intel-q-num" x-text="'Q' + (qi + 1)"></div>
                   <div class="intel-q-text" x-text="q.question"></div>
-                  <div class="intel-answer" :class="q.answer ? 'has-data' : 'pending'" x-text="q.answer || 'Pending — daily intelligence system will answer this automatically once running.'"></div>
+                  <div class="intel-answer" :class="q.answer ? 'has-data' : 'pending'" x-text="q.answer || 'Pending intelligence run'"></div>
                   <div class="intel-tags" x-show="q.data_key && getIntelData(q.data_key)">
                     <template x-for="[label, val] in Object.entries(getIntelData(q.data_key) || {}).slice(0,6)" :key="label">
                       <span class="intel-tag" x-text="label + ' · ' + val"></span>
@@ -718,13 +980,22 @@ td { padding: 12px 16px; vertical-align: middle; }
         <span x-show="drawer.lead?.tier" style="font-size:11px;padding:3px 9px;border-radius:100px" :class="'tier-badge tier-' + drawer.lead?.tier" x-text="'Tier ' + drawer.lead?.tier"></span>
       </div>
 
-      <!-- Social -->
+      <!-- Profiles + Edit Links -->
       <div>
         <div class="drawer-section-label">Profiles</div>
         <div class="social-btns">
           <a x-show="drawer.lead?.linkedin_url" :href="drawer.lead?.linkedin_url" target="_blank" class="social-btn li">💼 LinkedIn ↗</a>
           <a x-show="drawer.lead?.x_url" :href="drawer.lead?.x_url" target="_blank" class="social-btn xb">𝕏 Twitter ↗</a>
           <span x-show="!drawer.lead?.linkedin_url && !drawer.lead?.x_url" style="font-size:12px;color:#444">No social links found</span>
+        </div>
+        <button class="btn-edit-links" style="margin-top:8px" @click="toggleEditLinks()">Edit Links</button>
+        <div class="edit-links-form" x-show="showEditLinks">
+          <input class="link-input" x-model="editLinks.linkedin_url" placeholder="LinkedIn URL…">
+          <input class="link-input" x-model="editLinks.x_url" placeholder="X / Twitter URL…">
+          <div style="display:flex;gap:8px">
+            <button class="btn-cancel" style="padding:8px" @click="showEditLinks = false">Cancel</button>
+            <button class="btn-submit" style="padding:8px" @click="saveEditLinks()">Save Links</button>
+          </div>
         </div>
       </div>
 
@@ -751,23 +1022,37 @@ td { padding: 12px 16px; vertical-align: middle; }
         <div class="bio-text" x-text="drawer.lead?.notes"></div>
       </div>
 
-      <!-- Engagement history -->
+      <!-- Full Engagement Timeline -->
       <div>
-        <div class="drawer-section-label">Engagement History (<span x-text="drawer.lead?.engagements?.length || 0"></span>)</div>
-        <div class="eng-history" x-show="drawer.lead?.engagements?.length">
-          <template x-for="(eng, idx) in drawer.lead?.engagements" :key="idx">
-            <div class="eng-item">
-              <div class="eng-dot" :class="eng.platform === 'linkedin' ? 'li' : 'x'"></div>
-              <div style="flex:1;min-width:0">
-                <div class="eng-action" x-text="actionLabel(eng.action_type)"></div>
-                <div class="eng-copy" x-show="eng.copy_used" x-text="eng.copy_used"></div>
-                <div class="eng-date" x-text="eng.date"></div>
+        <div class="drawer-section-label">
+          Engagement History (<span x-text="(drawer.lead?.engagements?.length || 0)"></span>)
+        </div>
+        <div class="eng-timeline">
+          <!-- Scraped event -->
+          <div class="eng-event" x-show="drawer.lead?.date_found">
+            <div class="eng-icon scraped">📥</div>
+            <div class="eng-body">
+              <div class="eng-action-label">Lead discovered</div>
+              <div class="eng-date-label" x-text="drawer.lead?.date_found"></div>
+            </div>
+          </div>
+          <!-- Engagement events -->
+          <template x-for="(eng, idx) in sortedEngagements()" :key="idx">
+            <div class="eng-event">
+              <div class="eng-icon" :class="eng.platform === 'linkedin' ? 'li' : 'x'">
+                <span x-text="eng.platform === 'linkedin' ? '💼' : '𝕏'"></span>
               </div>
-              <span style="font-size:12px" :style="eng.executed ? 'color:var(--green)' : 'color:#FFB800'" x-text="eng.executed ? '✓' : '⏳'"></span>
+              <div class="eng-body">
+                <div class="eng-action-label" x-text="actionLabel(eng.action_type)"></div>
+                <div class="eng-date-label" x-text="eng.date"></div>
+                <div class="eng-copy-text" x-show="eng.copy_used" x-text="eng.copy_used"></div>
+                <div class="eng-response" x-show="eng.lead_response" x-text="'Response: ' + eng.lead_response"></div>
+                <a class="eng-post-link" x-show="eng.post_url" :href="eng.post_url" target="_blank">View post ↗</a>
+              </div>
             </div>
           </template>
+          <div class="eng-empty" x-show="!drawer.lead?.engagements?.length && !drawer.lead?.date_found">No engagement history yet</div>
         </div>
-        <div class="eng-empty" x-show="!drawer.lead?.engagements?.length">No engagements yet</div>
       </div>
 
       <!-- Quick log -->
@@ -787,6 +1072,36 @@ td { padding: 12px 16px; vertical-align: middle; }
           <button class="btn-log" @click="logAction()">LOG ACTION</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ GENERATE MODAL ══════════ -->
+<div class="modal-backdrop" x-show="showGenerateModal" x-cloak @click.self="showGenerateModal = false">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">Generate Leads</div>
+
+    <div class="modal-section-label">Platform</div>
+    <div class="pill-toggle" style="margin-bottom:14px">
+      <button class="pill-toggle-btn" :class="generateForm.platform === 'linkedin' ? 'active' : ''" @click="generateForm.platform = 'linkedin'">LinkedIn</button>
+      <button class="pill-toggle-btn" :class="generateForm.platform === 'x' ? 'active' : ''" @click="generateForm.platform = 'x'">X</button>
+      <button class="pill-toggle-btn" :class="generateForm.platform === 'both' ? 'active' : ''" @click="generateForm.platform = 'both'">Both</button>
+    </div>
+
+    <div class="modal-section-label">ICP Tier</div>
+    <div class="pill-toggle" style="margin-bottom:14px">
+      <button class="pill-toggle-btn" :class="generateForm.tier === 'tier1' ? 'active' : ''" @click="generateForm.tier = 'tier1'">Tier 1 Only</button>
+      <button class="pill-toggle-btn" :class="generateForm.tier === 'tier12' ? 'active' : ''" @click="generateForm.tier = 'tier12'">Tier 1 + 2</button>
+      <button class="pill-toggle-btn" :class="generateForm.tier === 'all' ? 'active' : ''" @click="generateForm.tier = 'all'">All Tiers</button>
+    </div>
+
+    <div class="modal-note">Runs discover_batch.py in background. Completes in ~90 seconds. Local only — not available on Vercel.</div>
+
+    <div class="modal-success" x-show="generateSuccess">Generation started — check back in 90s</div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" @click="showGenerateModal = false; generateSuccess = false">Cancel</button>
+      <button class="btn-submit" @click="submitGenerate()" x-show="!generateSuccess">START GENERATION</button>
     </div>
   </div>
 </div>
@@ -817,19 +1132,17 @@ td { padding: 12px 16px; vertical-align: middle; }
   </div>
 </div>
 
-<style>
-@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-</style>
-
 <script>
 function app() {
   return {
     view: 'dashboard',
     loading: false,
     isVercel: false,
+    theme: 'dark',
 
     // Data
     analytics: {},
+    analyticsDetailed: {},
     leads: [],
     leadsTotal: 0,
     leadsPage: 1,
@@ -837,11 +1150,17 @@ function app() {
     engagements: [],
     topics: {},
     intel: {},
+    goals: {},
+    goalsToday: {},
+    insightAnswers: {},
+    insightsOpen: true,
 
     // Filters
     statusFilter: 'all',
     industryFilter: 'all',
     tierFilter: 'all',
+    batchFilter: 'all',
+    batches: [],
     leadsSearch: '',
     leadsSort: 'status',
     activityFilter: 'all',
@@ -853,9 +1172,20 @@ function app() {
     // Drawer
     drawer: { open: false, lead: null, notes: '' },
     quickLog: { action_type: 'comment', copy_used: '' },
+    showEditLinks: false,
+    editLinks: { linkedin_url: '', x_url: '' },
+
+    // Modals
     showLogModal: false,
+    showGenerateModal: false,
+    generateSuccess: false,
     newLog: { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' },
+    generateForm: { platform: 'both', tier: 'all' },
+
     topicsOpen: true,
+
+    // Charts registry
+    charts: {},
 
     industryList: [
       'DTC / Ecommerce','Marketing Agencies','Finance / Accounting / CPA Firms',
@@ -865,60 +1195,99 @@ function app() {
     ],
 
     navItems: [
-      { id: 'dashboard', label: 'Dashboard', icon: '◻', badge: null },
-      { id: 'leads',     label: 'Leads',     icon: '◉', badge: 'total' },
-      { id: 'activity',  label: 'Activity',  icon: '⚡', badge: 'total_engagements' },
-      { id: 'intel',     label: 'Market Intel', icon: '📡', badge: null },
+      { id: 'dashboard',  label: 'Dashboard',     icon: '◻',  badge: null },
+      { id: 'leads',      label: 'Leads',          icon: '◉',  badge: 'total' },
+      { id: 'activity',   label: 'Activity',       icon: '⚡', badge: 'total_engagements' },
+      { id: 'analytics',  label: 'Analytics',      icon: '📈', badge: null },
+      { id: 'goals',      label: 'Goals',          icon: '🎯', badge: null },
+      { id: 'intel',      label: 'Market Intel',   icon: '📡', badge: null },
+    ],
+
+    dailyChecklistItems: [
+      'Follow 3 priority leads on X',
+      'Like 5 ICP posts (LinkedIn or X)',
+      'Send 1 connection request on LinkedIn',
+      'Review and update 1 lead status',
+    ],
+
+    dailyInsightQuestions: [
+      'What problems are they publicly venting about?',
+      'What roles are they actively hiring for?',
+      'Are they already talking about outsourcing or offshore hiring?',
+      'Are they actively posting about hiring, team building, or ops?',
+      'Do they engage with comments or just post and disappear?',
+      'Are they currently hiring (check LinkedIn Jobs)?',
+      'Are they responding to your comments?',
+      'Are they visiting your profile after you comment?',
+    ],
+
+    weeklyGoals: [
+      { label: 'Leads Discovered',     key: 'total',              target: 200 },
+      { label: 'Comments Left',        key: 'total_engagements',  target: 35 },
+      { label: 'New Connections',      key: 'linkedin_connect',   target: 15 },
+      { label: 'Priority Leads',       key: 'priority',           target: 20 },
+    ],
+
+    monthlyGoals: [
+      { label: 'Total Leads in DB',    key: 'total',              target: 800 },
+      { label: 'Engaged Leads',        key: 'engaged',            target: 50 },
+      { label: 'Warm Leads',           key: 'warm',               target: 15 },
+      { label: 'Converted Leads',      key: 'converted',          target: 3 },
     ],
 
     intelCategories: [
       {
-        id: 'industry', icon: '🏭', title: 'Industry Opportunity', open: true,
+        id: 'industry', icon: '🏭', title: 'Industry Opportunity Mapping', open: true,
         questions: [
-          { question: 'Which industries have the highest lead volume in our current database?', data_key: 'industry_opportunity.lead_volume_by_industry', answer: '' },
-          { question: 'Which industries are we prioritizing for active outreach?', data_key: 'industry_opportunity.priority_focus', answer: '' },
-          { question: 'How many Tier 1 ICP leads do we have?', answer: '' },
-          { question: 'How many leads are showing active hiring or scaling signals?', answer: '' },
-          { question: 'Which industries are underserved by staffing companies right now?', answer: null },
-          { question: 'Where are the biggest offshore opportunity gaps by industry?', answer: null },
+          { question: 'Which industries have the highest volume of open roles right now — and are struggling to fill them?', data_key: 'industry_opportunity.lead_volume_by_industry', answer: '' },
+          { question: 'Which industries have hiring demand but the fewest staffing providers serving them?', answer: null },
+          { question: 'Which industries have budget and decision-making speed — not just need, but buying power?', answer: null },
+          { question: 'Which industries are currently using expensive domestic hires for roles that offshore talent could fill at the same quality?', answer: null },
+          { question: 'Which industries haven\'t adopted offshore hiring yet but have no structural reason not to — they just haven\'t been introduced to it?', answer: null },
+          { question: 'Which industries are growing fast enough that hiring will stay an ongoing problem, not a one-time fix?', data_key: 'industry_opportunity.priority_focus', answer: '' },
         ]
       },
       {
         id: 'psychology', icon: '🧠', title: 'ICP Psychology', open: false,
         questions: [
-          { question: 'What hiring pain points are mentioned in lead bios?', answer: '' },
-          { question: 'How many leads mention cost, overhead, or burn rate concerns?', answer: '' },
-          { question: 'How many leads talk about remote or distributed teams?', answer: '' },
-          { question: 'How many leads are mentioning AI, automation, or efficiency?', answer: '' },
-          { question: 'What does "winning" look like for our ICP?', answer: null },
-          { question: 'What failed hiring approaches have ICPs mentioned trying before?', answer: null },
+          { question: 'What hiring problems are they openly complaining about — quality, speed, cost, retention, or all of it?', answer: '' },
+          { question: 'What risks are they most afraid of when considering offshore hiring — communication gaps, timezone issues, cultural fit, or accountability?', answer: null },
+          { question: 'What does a "win" look like to them when a hire works out? That\'s your actual product — not the hire, the outcome they\'re celebrating.', answer: null },
+          { question: 'What have they already tried before considering offshore — freelancers, agencies, job boards — and why did it fail?', answer: null },
+          { question: 'Are they making hiring decisions emotionally (frustration, urgency) or strategically (planning ahead)?', answer: null },
+          { question: 'What objections are they publicly raising about offshore or outsourced hiring — and how are they answering their own objections?', answer: null },
         ]
       },
       {
         id: 'competitive', icon: '⚔️', title: 'Competitive Landscape', open: false,
         questions: [
-          { question: 'What staffing messaging angles are competitors using?', answer: null },
-          { question: 'What messaging is overused and tired in the staffing space?', answer: null },
-          { question: 'Which industries are competitors ignoring?', answer: null },
-          { question: 'Where are staffing competitors winning deals?', answer: null },
-          { question: 'What gaps exist in competitor service models we can own?', answer: null },
-          { question: 'How is MORE. positioned vs. alternatives ICPs are considering?', answer: null },
+          { question: 'What angles are other staffing and recruitment firms using most — cost savings, talent quality, speed, compliance, managed service?', answer: null },
+          { question: 'Which of those angles is overused and starting to sound like noise to the ICP?', answer: null },
+          { question: 'What are competitors doing well that you can learn from — messaging, content format, engagement style?', answer: null },
+          { question: 'What are competitors getting wrong — overpromising, generic pitches, ignoring retention, focusing only on placement not performance?', answer: null },
+          { question: 'Which competitors are winning in specific industries, and which industries are underserved or ignored by them?', answer: null },
+          { question: 'Where are the gaps between what staffing firms promise and what clients actually need?', answer: null },
         ]
       },
       {
         id: 'channel', icon: '📡', title: 'Channel & Attention Strategy', open: false,
         questions: [
-          { question: 'Where is our ICP most active — LinkedIn, X, communities?', answer: null },
-          { question: 'What content formats get the most engagement from our ICP?', answer: null },
-          { question: 'What angles resonate most in ICP posts and comments?', answer: null },
-          { question: 'What content gets shared vs. just liked?', answer: null },
-          { question: 'Who are the trusted voices our ICP follows?', answer: null },
-          { question: 'What days and times is our ICP most active online?', answer: null },
+          { question: 'Where are ICP leads most active — LinkedIn, X, industry forums, newsletters, podcasts?', answer: null },
+          { question: 'What content format is getting the most genuine engagement from your ICP — text posts, short takes, threads, polls, video?', answer: null },
+          { question: 'What angles resonate most in the comments and replies — specific results, founder empathy, contrarian takes, behind-the-scenes?', answer: null },
+          { question: 'Which selling points land hardest with your ICP — cost, speed, quality, retention, managed service, or something else?', answer: null },
+          { question: 'What do they share vs. just like? Shares tell you what they trust enough to put their name on.', answer: null },
+          { question: 'Who are the voices and accounts your ICP already follows and trusts? Those are your content benchmarks.', answer: null },
         ]
       },
     ],
 
     async init() {
+      // Theme from localStorage
+      const saved = localStorage.getItem('more-theme')
+      if (saved) this.theme = saved
+      document.documentElement.setAttribute('data-theme', this.theme)
+
       this.isVercel = !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')
       await Promise.all([
         this.loadAnalytics(),
@@ -926,13 +1295,29 @@ function app() {
         this.loadEngagements(),
         this.loadTopics(),
         this.loadIntel(),
+        this.loadBatches(),
+        this.loadGoals(),
       ])
+    },
+
+    toggleTheme() {
+      this.theme = this.theme === 'dark' ? 'light' : 'dark'
+      document.documentElement.setAttribute('data-theme', this.theme)
+      localStorage.setItem('more-theme', this.theme)
+      // Redraw charts if on analytics
+      if (this.view === 'analytics') {
+        this.$nextTick(() => this.initDetailedCharts())
+      }
     },
 
     switchView(id) {
       this.view = id
       if (id === 'leads') this.applyFilters()
       if (id === 'activity') this.loadEngagements()
+      if (id === 'analytics') {
+        this.loadAnalyticsDetailed()
+      }
+      if (id === 'goals') this.loadGoals()
     },
 
     applyFilters() {
@@ -940,9 +1325,139 @@ function app() {
     },
 
     async loadAnalytics() {
-      const res = await fetch('/api/analytics')
-      this.analytics = await res.json()
-      this.$nextTick(() => this.buildTimeline())
+      try {
+        const res = await fetch('/api/analytics')
+        this.analytics = await res.json()
+        this.$nextTick(() => this.buildTimeline())
+      } catch(e) { this.analytics = {} }
+    },
+
+    async loadAnalyticsDetailed() {
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch('/api/analytics'),
+          fetch('/api/analytics/detailed'),
+        ])
+        this.analytics = await r1.json()
+        this.analyticsDetailed = await r2.json()
+        this.$nextTick(() => this.initDetailedCharts())
+      } catch(e) {
+        this.analyticsDetailed = {}
+        this.$nextTick(() => this.initDetailedCharts())
+      }
+    },
+
+    initDetailedCharts() {
+      const isDark = this.theme === 'dark'
+      const textColor = isDark ? '#888' : '#666'
+      const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)'
+      const chartDefaults = {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { labels: { color: textColor, font: { size: 11 } } } },
+        scales: {
+          x: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } },
+          y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } },
+        }
+      }
+
+      const destroyChart = (id) => {
+        if (this.charts[id]) { this.charts[id].destroy(); delete this.charts[id] }
+      }
+
+      // Chart 1: Leads Over Time (line)
+      destroyChart('leadsOverTime')
+      const lotEl = document.getElementById('chartLeadsOverTime')
+      if (lotEl) {
+        const byDate = this.analytics.leads_by_date || {}
+        const dates = Object.keys(byDate).sort().slice(-30)
+        this.charts['leadsOverTime'] = new Chart(lotEl, {
+          type: 'line',
+          data: {
+            labels: dates.map(d => d.slice(5)),
+            datasets: [{
+              label: 'Leads',
+              data: dates.map(d => byDate[d]),
+              borderColor: '#AAFF00',
+              backgroundColor: 'rgba(170,255,0,0.08)',
+              fill: true,
+              tension: 0.4,
+              pointRadius: 3,
+              pointBackgroundColor: '#AAFF00',
+            }]
+          },
+          options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { display: false } } }
+        })
+      }
+
+      // Chart 2: Pipeline Status (horizontal bar)
+      destroyChart('pipelineStatus')
+      const psEl = document.getElementById('chartPipelineStatus')
+      if (psEl) {
+        const t = this.analytics.totals || {}
+        const statuses = ['priority','engaged','warm','following','new','converted']
+        const colors = ['#FF6B35','#AAFF00','#FFB800','#A855F7','#4A9EFF','#00D1A0']
+        this.charts['pipelineStatus'] = new Chart(psEl, {
+          type: 'bar',
+          data: {
+            labels: statuses.map(s => s.charAt(0).toUpperCase() + s.slice(1)),
+            datasets: [{
+              data: statuses.map(s => t[s] || 0),
+              backgroundColor: colors,
+              borderRadius: 4,
+            }]
+          },
+          options: {
+            ...chartDefaults,
+            indexAxis: 'y',
+            plugins: { ...chartDefaults.plugins, legend: { display: false } },
+          }
+        })
+      }
+
+      // Chart 3: Industry Doughnut
+      destroyChart('industryDoughnut')
+      const idEl = document.getElementById('chartIndustryDoughnut')
+      if (idEl) {
+        const ind = this.intel.industry_opportunity?.lead_volume_by_industry || {}
+        const entries = Object.entries(ind).sort((a,b) => b[1]-a[1]).slice(0,8)
+        const palette = ['#AAFF00','#FF6B35','#4A9EFF','#FFB800','#A855F7','#00D1A0','#66cc00','#cc5500']
+        this.charts['industryDoughnut'] = new Chart(idEl, {
+          type: 'doughnut',
+          data: {
+            labels: entries.map(([k]) => k.split(' / ')[0]),
+            datasets: [{ data: entries.map(([,v]) => v), backgroundColor: palette, borderWidth: 0, hoverOffset: 4 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { position: 'right', labels: { color: textColor, font: { size: 10 }, boxWidth: 10 } } },
+          }
+        })
+      }
+
+      // Chart 4: Engagement Activity (bar)
+      destroyChart('engagementBar')
+      const ebEl = document.getElementById('chartEngagementBar')
+      if (ebEl) {
+        const byDate = this.analytics.engagements_by_date || {}
+        const dates = Object.keys(byDate).sort().slice(-14)
+        this.charts['engagementBar'] = new Chart(ebEl, {
+          type: 'bar',
+          data: {
+            labels: dates.map(d => d.slice(5)),
+            datasets: [{
+              label: 'Engagements',
+              data: dates.map(d => byDate[d]),
+              backgroundColor: 'rgba(255,107,53,0.7)',
+              borderColor: '#FF6B35',
+              borderWidth: 0,
+              borderRadius: 4,
+            }]
+          },
+          options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { display: false } } }
+        })
+      }
     },
 
     async loadLeads(page = 1) {
@@ -953,60 +1468,120 @@ function app() {
         ...(this.statusFilter !== 'all' && { status: this.statusFilter }),
         ...(this.industryFilter !== 'all' && { industry: this.industryFilter }),
         ...(this.tierFilter !== 'all' && { tier: this.tierFilter }),
+        ...(this.batchFilter !== 'all' && { batch: this.batchFilter }),
       })
-      const res = await fetch('/api/leads?' + params)
-      const data = await res.json()
-      this.leads = data.leads
-      this.leadsTotal = data.total
-      this.leadsPages = data.pages
+      try {
+        const res = await fetch('/api/leads?' + params)
+        const data = await res.json()
+        this.leads = data.leads
+        this.leadsTotal = data.total
+        this.leadsPages = data.pages
+      } catch(e) { this.leads = []; this.leadsTotal = 0; this.leadsPages = 1 }
+    },
+
+    async loadBatches() {
+      try {
+        const res = await fetch('/api/leads/batches')
+        this.batches = await res.json()
+      } catch(e) { this.batches = [] }
     },
 
     async loadEngagements() {
-      const params = new URLSearchParams({
-        ...(this.activityFilter !== 'all' && { action_type: this.activityFilter }),
-      })
-      const res = await fetch('/api/engagements?' + params)
-      this.engagements = await res.json()
+      try {
+        const params = new URLSearchParams({ ...(this.activityFilter !== 'all' && { action_type: this.activityFilter }) })
+        const res = await fetch('/api/engagements?' + params)
+        this.engagements = await res.json()
+      } catch(e) { this.engagements = [] }
     },
 
     async loadTopics() {
-      const res = await fetch('/api/topics')
-      this.topics = await res.json()
+      try {
+        const res = await fetch('/api/topics')
+        this.topics = await res.json()
+      } catch(e) { this.topics = {} }
     },
 
     async loadIntel() {
-      const res = await fetch('/api/intel')
-      this.intel = await res.json()
-      this.populateIntelAnswers()
-      this.buildIndustryBubbles()
+      try {
+        const res = await fetch('/api/intel')
+        this.intel = await res.json()
+        this.populateIntelAnswers()
+        this.buildIndustryBubbles()
+      } catch(e) { this.intel = {} }
+    },
+
+    async loadGoals() {
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch('/api/goals'),
+          fetch('/api/goals/today'),
+        ])
+        this.goals = await r1.json()
+        this.goalsToday = await r2.json()
+        // Load insight answers
+        if (this.goalsToday.insights) {
+          this.insightAnswers = { ...this.goalsToday.insights }
+        }
+      } catch(e) { this.goals = {}; this.goalsToday = {} }
+    },
+
+    async markGoalDone(key, value) {
+      this.goalsToday[key] = value
+      try {
+        await fetch('/api/goals/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key, value }),
+        })
+      } catch(e) {}
+    },
+
+    async saveInsight(idx, value) {
+      try {
+        await fetch('/api/goals/complete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: 'insight_' + idx, value }),
+        })
+      } catch(e) {}
+    },
+
+    getGoalCurrent(key) {
+      // Check analytics totals first, then engagement counts
+      if (this.analytics.totals?.[key] !== undefined) return this.analytics.totals[key]
+      if (this.analytics.engagements_by_type?.[key] !== undefined) return this.analytics.engagements_by_type[key]
+      return 0
+    },
+
+    async submitGenerate() {
+      if (this.isVercel) return
+      try {
+        await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.generateForm),
+        })
+      } catch(e) {}
+      this.generateSuccess = true
     },
 
     buildTimeline() {
       const byDate = this.analytics.engagements_by_date || {}
-      const byType = this.analytics.engagements_by_type || {}
       const leadsByDate = this.analytics.leads_by_date || {}
       const recent = this.analytics.recent_activity || []
-
-      // Build last 7 unique dates across both datasets
-      const allDates = new Set([
-        ...Object.keys(byDate),
-        ...Object.keys(leadsByDate),
-      ])
+      const allDates = new Set([...Object.keys(byDate), ...Object.keys(leadsByDate)])
       const dates = [...allDates].sort().reverse().slice(0, 7)
-
       const maxVal = Math.max(...dates.map(d => (byDate[d] || 0) + (leadsByDate[d] || 0)), 1)
-
-      this.timelineRows = dates.map((d, i) => {
+      this.timelineRows = dates.map((d) => {
         const engCount = byDate[d] || 0
         const leadCount = leadsByDate[d] || 0
         const total = engCount || leadCount
-        const isEng = engCount > 0
         const avatarSet = recent.filter(r => r.date === d).slice(0, 4).map(r => this.initials(r.lead_name || ''))
         return {
-          date: d.slice(5), // MM-DD
+          date: d.slice(5),
           count: total,
           pct: Math.max(8, Math.round(total / maxVal * 80)),
-          color: isEng ? 'orange' : 'green',
+          color: engCount > 0 ? 'orange' : 'green',
           avatars: avatarSet,
         }
       })
@@ -1016,7 +1591,6 @@ function app() {
       const ind = (this.intel.industry_opportunity?.lead_volume_by_industry) || {}
       const priority = (this.intel.industry_opportunity?.priority_focus) || {}
       const UNIT = 20
-
       const TIER_MAP = {
         'DTC / Ecommerce': 1, 'Marketing Agencies': 1,
         'Finance / Accounting / CPA Firms': 1, 'Professional Services': 1,
@@ -1024,10 +1598,8 @@ function app() {
         'Construction & Home Services': 2, 'SaaS': 2, 'Cannabis': 2,
         'Legal Firms': 2, 'Real Estate': 2, 'Insurance Agencies': 2,
       }
-
       this.industryBubbles = Object.entries(ind)
-        .sort((a,b) => b[1] - a[1])
-        .slice(0, 8)
+        .sort((a,b) => b[1] - a[1]).slice(0, 8)
         .map(([label, count]) => {
           const tier = TIER_MAP[label] || 3
           const priCount = priority[label] || 0
@@ -1036,10 +1608,7 @@ function app() {
           while (remaining > 0) {
             const n = Math.min(remaining, UNIT)
             const isPriority = dots.length * UNIT < priCount
-            dots.push({
-              n: n === UNIT ? '' : n,
-              cls: isPriority ? (tier === 1 ? 'green' : 'orange') : 'gray'
-            })
+            dots.push({ n: n === UNIT ? '' : n, cls: isPriority ? (tier === 1 ? 'green' : 'orange') : 'gray' })
             remaining -= n
           }
           return { label, total: count, dots: dots.slice(0, 12) }
@@ -1049,29 +1618,16 @@ function app() {
     populateIntelAnswers() {
       const io = this.intel.industry_opportunity || {}
       const py = this.intel.icp_psychology || {}
-
       const iCat = this.intelCategories[0].questions
       iCat[0].answer = io.lead_volume_by_industry
         ? 'Top industries: ' + Object.entries(io.lead_volume_by_industry).slice(0,4).map(([k,v]) => k.split(' / ')[0] + ' (' + v + ')').join(' · ')
         : null
-      iCat[1].answer = io.priority_focus
+      iCat[5].answer = io.priority_focus
         ? 'Priority focus: ' + Object.entries(io.priority_focus).slice(0,3).map(([k,v]) => k.split(' / ')[0] + ' (' + v + ')').join(' · ')
         : null
-      iCat[2].answer = io.tier1_count ? io.tier1_count + ' Tier 1 ICP leads in the database (DTC, Agencies, Finance, Healthcare, Professional Services)' : null
-      iCat[3].answer = (io.hiring_signal_count || 0) + ' leads mention hiring or team-building · ' + (io.scaling_signal_count || 0) + ' mention scaling or growth in their bio'
-
       const pCat = this.intelCategories[1].questions
       pCat[0].answer = py.hiring_pain_mentions !== undefined
-        ? py.hiring_pain_mentions + ' leads mention hiring struggles in their bio (e.g. "hard to find", "bad hire", "turnover")'
-        : null
-      pCat[1].answer = py.cost_concern_mentions !== undefined
-        ? py.cost_concern_mentions + ' leads mention cost, overhead, or burn rate — strong signal for offshore-as-solution positioning'
-        : null
-      pCat[2].answer = py.remote_mentions !== undefined
-        ? py.remote_mentions + ' leads mention remote, offshore, or distributed teams in their bio'
-        : null
-      pCat[3].answer = py.ai_transition_mentions !== undefined
-        ? py.ai_transition_mentions + ' leads mention AI or automation — indicates team strategy thinking is underway'
+        ? py.hiring_pain_mentions + ' leads mention hiring struggles in their bio'
         : null
     },
 
@@ -1093,13 +1649,17 @@ function app() {
     },
 
     async openLead(name) {
-      const res = await fetch('/api/leads/' + encodeURIComponent(name))
-      if (!res.ok) return
-      const lead = await res.json()
-      this.drawer.lead = lead
-      this.drawer.notes = lead.notes || ''
-      this.drawer.open = true
-      this.quickLog = { action_type: 'comment', copy_used: '' }
+      try {
+        const res = await fetch('/api/leads/' + encodeURIComponent(name))
+        if (!res.ok) return
+        const lead = await res.json()
+        this.drawer.lead = lead
+        this.drawer.notes = lead.notes || ''
+        this.drawer.open = true
+        this.showEditLinks = false
+        this.editLinks = { linkedin_url: lead.linkedin_url || '', x_url: lead.x_url || '' }
+        this.quickLog = { action_type: 'comment', copy_used: '' }
+      } catch(e) {}
     },
 
     closeDrawer() {
@@ -1107,62 +1667,106 @@ function app() {
       setTimeout(() => { this.drawer.lead = null }, 250)
     },
 
+    toggleEditLinks() {
+      if (!this.showEditLinks) {
+        this.editLinks = {
+          linkedin_url: this.drawer.lead?.linkedin_url || '',
+          x_url: this.drawer.lead?.x_url || '',
+        }
+      }
+      this.showEditLinks = !this.showEditLinks
+    },
+
+    async saveEditLinks() {
+      if (!this.drawer.lead) return
+      try {
+        await fetch('/api/leads/' + encodeURIComponent(this.drawer.lead.name), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.editLinks),
+        })
+        await this.openLead(this.drawer.lead.name)
+        this.showEditLinks = false
+      } catch(e) {}
+    },
+
+    sortedEngagements() {
+      const engs = this.drawer.lead?.engagements || []
+      return [...engs].sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+    },
+
     async updateLeadStatus(name, status) {
-      await fetch('/api/leads/' + encodeURIComponent(name), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status, last_touch: new Date().toISOString().slice(0,10) }),
-      })
-      if (this.drawer.lead) this.drawer.lead.status = status
-      const lead = this.leads.find(l => l.name === name)
-      if (lead) lead.status = status
-      this.loadAnalytics()
+      try {
+        await fetch('/api/leads/' + encodeURIComponent(name), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, last_touch: new Date().toISOString().slice(0,10) }),
+        })
+        if (this.drawer.lead) this.drawer.lead.status = status
+        const lead = this.leads.find(l => l.name === name)
+        if (lead) lead.status = status
+        this.loadAnalytics()
+      } catch(e) {}
     },
 
     async saveNotes() {
       if (!this.drawer.lead || this.isVercel) return
-      await fetch('/api/leads/' + encodeURIComponent(this.drawer.lead.name), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notes: this.drawer.notes }),
-      })
+      try {
+        await fetch('/api/leads/' + encodeURIComponent(this.drawer.lead.name), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes: this.drawer.notes }),
+        })
+      } catch(e) {}
     },
 
     async logAction() {
       if (!this.drawer.lead || this.isVercel) return
-      await fetch('/api/engagements', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          lead_name: this.drawer.lead.name,
-          platform: 'linkedin',
-          action_type: this.quickLog.action_type,
-          copy_used: this.quickLog.copy_used,
-          executed: true,
-          date: new Date().toISOString().slice(0,10),
-          status: 'completed',
-        }),
-      })
-      await this.openLead(this.drawer.lead.name)
-      this.loadAnalytics()
-      this.quickLog.copy_used = ''
+      try {
+        await fetch('/api/engagements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lead_name: this.drawer.lead.name,
+            platform: 'linkedin',
+            action_type: this.quickLog.action_type,
+            copy_used: this.quickLog.copy_used,
+            executed: true,
+            date: new Date().toISOString().slice(0,10),
+            status: 'completed',
+          }),
+        })
+        await this.openLead(this.drawer.lead.name)
+        this.loadAnalytics()
+        this.quickLog.copy_used = ''
+      } catch(e) {}
     },
 
     async submitNewLog() {
       if (!this.newLog.lead_name || this.isVercel) return
-      await fetch('/api/engagements', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...this.newLog, executed: true, date: new Date().toISOString().slice(0,10) }),
-      })
-      this.showLogModal = false
-      this.newLog = { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' }
-      this.loadEngagements()
-      this.loadAnalytics()
+      try {
+        await fetch('/api/engagements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...this.newLog, executed: true, date: new Date().toISOString().slice(0,10) }),
+        })
+        this.showLogModal = false
+        this.newLog = { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' }
+        this.loadEngagements()
+        this.loadAnalytics()
+      } catch(e) {}
     },
 
     actionLabel(type) {
-      return ({ linkedin_connect:'LinkedIn Connect', follow:'Followed', comment:'Commented', like:'Liked post', reply:'Replied', dm:'Sent DM', note:'Added note' })[type] || type
+      return ({
+        linkedin_connect: 'LinkedIn Connect',
+        follow: 'Followed',
+        comment: 'Commented',
+        like: 'Liked post',
+        reply: 'Replied',
+        dm: 'Sent DM',
+        note: 'Added note',
+      })[type] || type
     },
 
     initials(name) {

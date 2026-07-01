@@ -1,0 +1,68 @@
+{
+  "daily": {
+    "build_list": {
+      "label": "Build filtered list of 200+ founders/CEOs/COOs in US/UK/AU/EU/CA",
+      "target_note": "10–200 employee companies"
+    },
+    "qualify_leads": {
+      "label": "Qualify and prioritize leads by ICP tier and hiring signals"
+    },
+    "comments": {
+      "label": "Leave 5–7 genuine comments on ICP posts",
+      "target": 7
+    },
+    "post": {
+      "label": "Post one piece of content based on leads' pain points",
+      "target": 1
+    },
+    "connect": {
+      "label": "Connect with existing and past clients",
+      "target": 1
+    }
+  },
+  "weekly": {
+    "discovery_runs": {
+      "label": "Lead discovery runs",
+      "target": 3
+    },
+    "new_leads": {
+      "label": "New leads discovered",
+      "target": 200
+    },
+    "priority_qualified": {
+      "label": "Priority leads qualified",
+      "target": 50
+    },
+    "warm_leads": {
+      "label": "Warm leads in pipeline",
+      "target": 10
+    },
+    "comments_total": {
+      "label": "Total ICP comments",
+      "target": 35
+    }
+  },
+  "monthly": {
+    "new_clients": {
+      "label": "New clients signed",
+      "target": 2
+    },
+    "discovery_calls": {
+      "label": "Discovery calls booked",
+      "target": 10
+    },
+    "warm_leads": {
+      "label": "Warm leads total",
+      "target": 30
+    },
+    "conversions": {
+      "label": "Leads converted",
+      "target": 5
+    }
+  },
+  "completions": {
+    "2026-07-02": {
+      "comments": 3
+    }
+  }
+}
