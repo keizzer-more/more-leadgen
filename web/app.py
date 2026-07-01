@@ -59,6 +59,21 @@ def clean_name(s):
     return re.sub(r'[‏​ ‎]', '', s or '').strip()
 
 
+def load_manual_posts():
+    try:
+        with open(DATA_DIR / 'manual-posts.json') as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def save_manual_posts(posts):
+    if VERCEL:
+        return
+    with open(DATA_DIR / 'manual-posts.json', 'w') as f:
+        json.dump(posts, f, indent=2, ensure_ascii=False)
+
+
 def load_topics():
     try:
         with open(DATA_DIR / 'topic-suggestions.json') as f:
@@ -440,40 +455,109 @@ def get_analytics_detailed():
     })
 
 
-@app.route('/api/my-activity')
+@app.route('/api/my-activity', methods=['GET'])
 def get_my_activity():
     analytics_dir = DATA_DIR / 'analytics'
     all_posts = []
+    seen_urls = set()
     summary_totals = {
         'li_posts': 0, 'x_posts': 0,
         'li_likes': 0, 'li_comments': 0, 'li_reposts': 0, 'li_views': 0,
         'x_likes': 0, 'x_views': 0, 'x_replies': 0, 'x_reposts': 0,
     }
+    # Agent-scraped posts
     if analytics_dir.exists():
         for f in sorted(analytics_dir.glob('*.json'), reverse=True):
             try:
                 with open(f) as fh:
                     data = json.load(fh)
                 for post in data.get('linkedin', []):
+                    url = post.get('url', '')
+                    if url and url in seen_urls:
+                        continue
+                    if url:
+                        seen_urls.add(url)
                     post['_platform'] = 'linkedin'
+                    post['_manual'] = False
                     all_posts.append(post)
-                    summary_totals['li_posts'] += 1
-                    summary_totals['li_likes']    += post.get('likes', 0) or 0
-                    summary_totals['li_comments'] += post.get('replies', 0) or 0
-                    summary_totals['li_reposts']  += post.get('retweets', 0) or 0
-                    summary_totals['li_views']    += post.get('views', 0) or 0
                 for post in data.get('x', []):
+                    url = post.get('url', '')
+                    if url and url in seen_urls:
+                        continue
+                    if url:
+                        seen_urls.add(url)
                     post['_platform'] = 'x'
+                    post['_manual'] = False
                     all_posts.append(post)
-                    summary_totals['x_posts']   += 1
-                    summary_totals['x_likes']   += post.get('likes', 0) or 0
-                    summary_totals['x_views']   += post.get('views', 0) or 0
-                    summary_totals['x_replies'] += post.get('replies', 0) or 0
-                    summary_totals['x_reposts'] += post.get('retweets', 0) or 0
             except Exception:
                 pass
+    # Manual posts
+    for post in load_manual_posts():
+        all_posts.append(post)
     all_posts.sort(key=lambda p: p.get('date', ''), reverse=True)
+    # Compute totals
+    for p in all_posts:
+        if p.get('_platform') == 'linkedin':
+            summary_totals['li_posts'] += 1
+            summary_totals['li_likes']    += p.get('likes', 0) or 0
+            summary_totals['li_comments'] += p.get('replies', 0) or 0
+            summary_totals['li_reposts']  += p.get('retweets', 0) or 0
+            summary_totals['li_views']    += p.get('views', 0) or 0
+        elif p.get('_platform') == 'x':
+            summary_totals['x_posts']   += 1
+            summary_totals['x_likes']   += p.get('likes', 0) or 0
+            summary_totals['x_views']   += p.get('views', 0) or 0
+            summary_totals['x_replies'] += p.get('replies', 0) or 0
+            summary_totals['x_reposts'] += p.get('retweets', 0) or 0
     return jsonify({'posts': all_posts, 'totals': summary_totals})
+
+
+@app.route('/api/my-activity', methods=['POST'])
+def add_my_activity():
+    data = request.json or {}
+    posts = load_manual_posts()
+    entry = {
+        '_platform':        data.get('platform', 'linkedin'),
+        '_manual':          True,
+        'date':             data.get('date', datetime.now().strftime('%Y-%m-%d')),
+        'content_preview':  data.get('content_preview', ''),
+        'url':              data.get('url', ''),
+        'type':             data.get('type', 'post'),
+        'views':            int(data.get('views', 0) or 0),
+        'likes':            int(data.get('likes', 0) or 0),
+        'replies':          int(data.get('replies', 0) or 0),
+        'retweets':         int(data.get('retweets', 0) or 0),
+        'associated_lead':  data.get('associated_lead', ''),
+    }
+    posts.append(entry)
+    save_manual_posts(posts)
+    return jsonify(entry), 201
+
+
+@app.route('/api/leads', methods=['POST'])
+def add_lead():
+    leads = load_leads()
+    data = request.json or {}
+    entry = {
+        'name':         data.get('name', '').strip(),
+        'company':      data.get('company', '').strip(),
+        'title':        data.get('title', '').strip(),
+        'industry':     data.get('industry', ''),
+        'tier':         data.get('tier', ''),
+        'linkedin_url': data.get('linkedin_url', '').strip(),
+        'x_url':        data.get('x_url', '').strip(),
+        'region':       data.get('region', ''),
+        'source':       'manual',
+        'date_found':   datetime.now().strftime('%Y-%m-%d'),
+        'status':       'new',
+        'notes':        data.get('notes', '').strip(),
+        'last_touch':   '',
+    }
+    if not entry['name']:
+        return jsonify({'error': 'Name is required'}), 400
+    leads.append(entry)
+    save_leads(leads)
+    return jsonify(entry), 201
 
 
 @app.route('/api/goals', methods=['GET'])

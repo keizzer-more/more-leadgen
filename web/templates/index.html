@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>MORE. Lead Intelligence</title>
+<title>MORE. Lead Intelligence · morestaffing.co</title>
 <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
@@ -381,7 +381,10 @@ td { padding: 12px 16px; vertical-align: middle; }
       <div class="logo-mark">
         <svg viewBox="0 0 18 18" fill="none"><path d="M3 14V4l6 5 6-5v10" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <div class="logo-text">MORE<span>.</span></div>
+      <div>
+        <div class="logo-text">MORE<span>.</span></div>
+        <div style="font-size:9px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--gray);margin-top:-2px;line-height:1">Staffing Co.</div>
+      </div>
     </div>
 
     <nav class="nav-pills">
@@ -602,6 +605,7 @@ td { padding: 12px 16px; vertical-align: middle; }
           <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Leads</div>
           <div style="font-size:12px;color:var(--gray);margin-top:2px" x-text="leadsTotal + ' total · page ' + leadsPage + ' of ' + leadsPages"></div>
         </div>
+        <button class="btn-generate" @click="openAddLead()">+ Add Lead</button>
       </div>
 
       <div class="table-wrap">
@@ -666,7 +670,10 @@ td { padding: 12px 16px; vertical-align: middle; }
           <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">My Activity</div>
           <div style="font-size:12px;color:var(--gray);margin-top:2px">Your posts and content performance on LinkedIn &amp; X</div>
         </div>
-        <button class="refresh-btn" @click="loadMyActivity()">↻ Refresh</button>
+        <div style="display:flex;gap:8px">
+          <button class="refresh-btn" @click="loadMyActivity()">↻ Refresh</button>
+          <button class="btn-generate" @click="openAddPost()">+ Add Post</button>
+        </div>
       </div>
 
       <!-- KPI row -->
@@ -719,8 +726,9 @@ td { padding: 12px 16px; vertical-align: middle; }
             </div>
           </div>
         </template>
-        <div x-show="myActivityFiltered.length === 0" style="text-align:center;color:#444;padding:60px 20px;font-size:13px">
-          No posts found. Run the Analytics agent to pull your latest LinkedIn &amp; X content.
+        <div x-show="myActivityFiltered.length === 0" style="text-align:center;padding:60px 20px">
+          <div style="font-size:22px;font-weight:800;letter-spacing:0.06em;color:var(--white);margin-bottom:6px">Your Talent Does More.</div>
+          <div style="font-size:13px;color:var(--gray)">No posts yet. Run the Analytics agent or add a post manually above.</div>
         </div>
       </div>
     </div>
@@ -972,7 +980,6 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
 
   </div><!-- end .content -->
-</div><!-- end .app -->
 
 <!-- ══════════ LEAD DRAWER ══════════ -->
 <div class="drawer-backdrop" x-show="drawer.open" x-cloak @click.self="closeDrawer()">
@@ -1068,7 +1075,7 @@ td { padding: 12px 16px; vertical-align: middle; }
               </div>
             </div>
           </template>
-          <div class="eng-empty" x-show="!drawer.lead?.engagements?.length && !drawer.lead?.date_found">No engagement history yet</div>
+          <div class="eng-empty" x-show="!drawer.lead?.engagements?.length && !drawer.lead?.date_found">No engagement history yet — start reaching out via the agent or log manually.</div>
         </div>
       </div>
 
@@ -1119,6 +1126,93 @@ td { padding: 12px 16px; vertical-align: middle; }
     <div class="modal-actions">
       <button class="btn-cancel" @click="showGenerateModal = false; generateSuccess = false">Cancel</button>
       <button class="btn-submit" @click="submitGenerate()" x-show="!generateSuccess">START GENERATION</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADD POST MODAL ══════════ -->
+<div class="modal-backdrop" x-show="showAddPostModal" x-cloak @click.self="showAddPostModal = false">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title">Add Post / Comment</div>
+
+    <div class="modal-section-label">Platform</div>
+    <div class="pill-toggle" style="margin-bottom:14px">
+      <button class="pill-toggle-btn" :class="newPost.platform === 'linkedin' ? 'active' : ''" @click="newPost.platform = 'linkedin'">LinkedIn</button>
+      <button class="pill-toggle-btn" :class="newPost.platform === 'x' ? 'active' : ''" @click="newPost.platform = 'x'">X</button>
+    </div>
+
+    <div class="modal-section-label">Type</div>
+    <div class="pill-toggle" style="margin-bottom:14px">
+      <button class="pill-toggle-btn" :class="newPost.type === 'post' ? 'active' : ''" @click="newPost.type = 'post'">Post</button>
+      <button class="pill-toggle-btn" :class="newPost.type === 'comment' ? 'active' : ''" @click="newPost.type = 'comment'">Comment</button>
+    </div>
+
+    <textarea class="modal-input" x-model="newPost.content_preview" placeholder="Content / what you wrote…" rows="3" style="resize:none"></textarea>
+    <input class="modal-input" x-model="newPost.url" placeholder="Link to post or comment…">
+    <input class="modal-input" x-model="newPost.associated_lead" placeholder="Associated lead name (optional)…">
+    <input class="modal-input" x-model="newPost.date" type="date">
+
+    <div class="modal-section-label">Metrics (optional)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <input class="modal-input" x-model="newPost.views"    placeholder="Impressions" type="number" min="0" style="margin-bottom:0">
+      <input class="modal-input" x-model="newPost.likes"    placeholder="Likes / Reactions" type="number" min="0" style="margin-bottom:0">
+      <input class="modal-input" x-model="newPost.replies"  placeholder="Comments" type="number" min="0" style="margin-bottom:0">
+      <input class="modal-input" x-model="newPost.retweets" placeholder="Reposts / Shares" type="number" min="0" style="margin-bottom:0">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" @click="showAddPostModal = false">Cancel</button>
+      <button class="btn-submit" @click="submitAddPost()">SAVE POST</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADD LEAD MODAL ══════════ -->
+<div class="modal-backdrop" x-show="showAddLeadModal" x-cloak @click.self="showAddLeadModal = false">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title">Add Lead</div>
+
+    <input class="modal-input" x-model="newLead.name"    placeholder="Full name *">
+    <input class="modal-input" x-model="newLead.company" placeholder="Company">
+    <input class="modal-input" x-model="newLead.title"   placeholder="Job title">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0">
+      <select class="modal-input" x-model="newLead.industry" style="cursor:pointer;appearance:none;margin-bottom:0">
+        <option value="">Industry…</option>
+        <template x-for="ind in industryList" :key="ind">
+          <option :value="ind" x-text="ind"></option>
+        </template>
+      </select>
+      <select class="modal-input" x-model="newLead.tier" style="cursor:pointer;appearance:none;margin-bottom:0">
+        <option value="">Tier…</option>
+        <option value="1">Tier 1 (ICP)</option>
+        <option value="2">Tier 2</option>
+        <option value="3">Tier 3</option>
+      </select>
+    </div>
+
+    <input class="modal-input" x-model="newLead.linkedin_url" placeholder="LinkedIn URL">
+    <input class="modal-input" x-model="newLead.x_url"        placeholder="X / Twitter URL">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0">
+      <select class="modal-input" x-model="newLead.region" style="cursor:pointer;appearance:none;margin-bottom:0">
+        <option value="">Region…</option>
+        <option value="US">US</option>
+        <option value="UK">UK</option>
+        <option value="AU">AU</option>
+        <option value="CA">CA</option>
+        <option value="EU">EU</option>
+      </select>
+      <input class="modal-input" x-model="newLead.source" placeholder="Source (e.g. referral)" style="margin-bottom:0">
+    </div>
+
+    <textarea class="modal-input" x-model="newLead.notes" placeholder="Notes…" rows="2" style="resize:none;margin-top:8px"></textarea>
+
+    <div x-show="addLeadError" style="font-size:12px;color:#FF6B35;margin-top:4px" x-text="addLeadError"></div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" @click="showAddLeadModal = false">Cancel</button>
+      <button class="btn-submit" @click="submitAddLead()">ADD LEAD</button>
     </div>
   </div>
 </div>
@@ -1197,9 +1291,14 @@ function app() {
     // Modals
     showLogModal: false,
     showGenerateModal: false,
+    showAddPostModal: false,
+    showAddLeadModal: false,
     generateSuccess: false,
     newLog: { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' },
     generateForm: { platform: 'both', tier: 'all' },
+    newPost: { platform: 'linkedin', type: 'post', content_preview: '', url: '', associated_lead: '', date: new Date().toISOString().slice(0,10), views: '', likes: '', replies: '', retweets: '' },
+    newLead: { name: '', company: '', title: '', industry: '', tier: '', linkedin_url: '', x_url: '', region: 'US', source: 'manual', notes: '' },
+    addLeadError: '',
 
     topicsOpen: true,
 
@@ -1789,6 +1888,45 @@ function app() {
       } catch(e) {}
     },
 
+    openAddPost() {
+      this.newPost = { platform: 'linkedin', type: 'post', content_preview: '', url: '', associated_lead: '', date: new Date().toISOString().slice(0,10), views: '', likes: '', replies: '', retweets: '' }
+      this.showAddPostModal = true
+    },
+
+    async submitAddPost() {
+      try {
+        await fetch('/api/my-activity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.newPost),
+        })
+        this.showAddPostModal = false
+        await this.loadMyActivity()
+      } catch(e) {}
+    },
+
+    openAddLead() {
+      this.newLead = { name: '', company: '', title: '', industry: '', tier: '', linkedin_url: '', x_url: '', region: 'US', source: 'manual', notes: '' }
+      this.addLeadError = ''
+      this.showAddLeadModal = true
+    },
+
+    async submitAddLead() {
+      this.addLeadError = ''
+      if (!this.newLead.name.trim()) { this.addLeadError = 'Name is required.'; return }
+      try {
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.newLead),
+        })
+        if (!res.ok) { this.addLeadError = 'Failed to save lead.'; return }
+        this.showAddLeadModal = false
+        await this.loadLeads(1)
+        await this.loadAnalytics()
+      } catch(e) { this.addLeadError = 'Error saving lead.' }
+    },
+
     actionLabel(type) {
       return ({
         linkedin_connect: 'LinkedIn Connect',
@@ -1807,5 +1945,6 @@ function app() {
   }
 }
 </script>
+</div><!-- end .app -->
 </body>
 </html>
