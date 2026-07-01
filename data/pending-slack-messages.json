@@ -1,0 +1,98 @@
+{
+  "connect_ganesamurthi": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Ganesamurthi G",
+    "lead_url": "https://www.linkedin.com/in/ganesamurthi",
+    "slack_ts": "1782056060.874269",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_tiffany-bassford": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Tiffany Bassford",
+    "lead_url": "https://www.linkedin.com/in/tiffany-bassford",
+    "slack_ts": "1782056061.812929",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_katherynhunt": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Katheryn Hunt",
+    "lead_url": "https://www.linkedin.com/in/katherynhunt",
+    "slack_ts": "1782056062.769759",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_mikeharrington7": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Mike Harrington",
+    "lead_url": "https://www.linkedin.com/in/mikeharrington7",
+    "slack_ts": "1782056063.723979",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_jeffdance": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Jeff Dance",
+    "lead_url": "https://www.linkedin.com/in/jeffdance",
+    "slack_ts": "1782056064.644769",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_omairtariqcartfounder": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Omair T.",
+    "lead_url": "https://www.linkedin.com/in/omairtariqcartfounder",
+    "slack_ts": "1782056065.584319",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_salimrennewi": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Salim Rennewi\u200f",
+    "lead_url": "https://www.linkedin.com/in/salimrennewi",
+    "slack_ts": "1782056066.550529",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_jakebaadsgaard": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Jacob Baadsgaard",
+    "lead_url": "https://www.linkedin.com/in/jakebaadsgaard",
+    "slack_ts": "1782056067.506559",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_ninhtran08": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Ninh like \ud83e\udd77 T.",
+    "lead_url": "https://www.linkedin.com/in/ninhtran08",
+    "slack_ts": "1782056068.451359",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_tom-fimmen-a9a3567": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Tom Fimmen",
+    "lead_url": "https://www.linkedin.com/in/tom-fimmen-a9a3567",
+    "slack_ts": "1782056069.407829",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_kris-ramac": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Kris Ramac",
+    "lead_url": "https://www.linkedin.com/in/kris-ramac",
+    "slack_ts": "1782056070.381389",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  },
+  "connect_kmmedicalbiller": {
+    "action_type": "linkedin_connect",
+    "lead_name": "Kathryn Mabry",
+    "lead_url": "https://www.linkedin.com/in/kmmedicalbiller",
+    "slack_ts": "1782056071.352859",
+    "channel": "C0BBW5W5E7M",
+    "status": "pending"
+  }
+}

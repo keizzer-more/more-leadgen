@@ -1,0 +1,67 @@
+{
+  "date": "2026-06-25",
+  "leads_analyzed": 418,
+  "theme_frequencies": {
+    "founder_scaling": 12,
+    "dtc_ecommerce": 10,
+    "fractional": 8,
+    "agency_growth": 5,
+    "remote_ops": 4,
+    "hiring_pain": 2,
+    "operations": 1,
+    "cost_overhead": 1,
+    "ai_ops": 1
+  },
+  "topic_suggestions": [
+    {
+      "title": "The 5\u219220 people problem every founder hits (and almost nobody talks about)",
+      "angle": "What actually breaks when you go from scrappy to structured \u2014 ops, accountability, hiring \u2014 and the specific moment you know it's time to bring in an operator",
+      "platforms": [
+        "LinkedIn post",
+        "X thread"
+      ],
+      "based_on": "founder_scaling",
+      "signal_count": 12
+    },
+    {
+      "title": "DTC brands at $3-5M revenue all hit the same ops wall",
+      "angle": "The gap between a Shopify store that works and a brand that can scale: what the ops, CS, and fulfillment functions need to look like at each revenue milestone",
+      "platforms": [
+        "LinkedIn carousel",
+        "X thread"
+      ],
+      "based_on": "dtc_ecommerce",
+      "signal_count": 10
+    },
+    {
+      "title": "The fractional hiring playbook: what's working in 2026",
+      "angle": "Which roles actually work fractional (ops, finance, marketing, HR) and how to structure the engagement so it doesn't become a contractor relationship with a fancy name",
+      "platforms": [
+        "LinkedIn post",
+        "X thread"
+      ],
+      "based_on": "fractional",
+      "signal_count": 8
+    },
+    {
+      "title": "Why agency founders are the last person to get replaced \u2014 and why that's the problem",
+      "angle": "The ops bottleneck that kills agency growth at 10-15 clients: everything runs through the founder, and the team can't scale without them stepping back",
+      "platforms": [
+        "LinkedIn post",
+        "X thread"
+      ],
+      "based_on": "agency_growth",
+      "signal_count": 5
+    },
+    {
+      "title": "How remote-first brands keep their ops tight without a full-time COO",
+      "angle": "Specific async practices, role structures, and check-in rhythms that work for distributed teams under 25 \u2014 not theory, actual patterns from brands doing it right",
+      "platforms": [
+        "LinkedIn post",
+        "X post"
+      ],
+      "based_on": "remote_ops",
+      "signal_count": 4
+    }
+  ]
+}

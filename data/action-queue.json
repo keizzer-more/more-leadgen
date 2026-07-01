@@ -1,0 +1,211 @@
+{
+  "date": "2026-06-23",
+  "generated_by": "strategist",
+  "opportunities": [
+    {
+      "id": "opp_1",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Allen G.",
+      "x_handle": "@sirthomasallen",
+      "post_url": "https://x.com/sirthomasallen",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_2",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Amy Silino",
+      "x_handle": "@amymadonia",
+      "post_url": "https://x.com/amymadonia",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_3",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Brandon Doyle",
+      "x_handle": "@WallarooMedia",
+      "post_url": "https://x.com/WallarooMedia",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_4",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Carlos Garay \ud83d\ude80",
+      "x_handle": "@garaymelomano",
+      "post_url": "https://x.com/garaymelomano",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_5",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Johnathan Dane",
+      "x_handle": "@JohnathanDane",
+      "post_url": "https://x.com/JohnathanDane",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_6",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Linda Singh",
+      "x_handle": "@LindaLSingh",
+      "post_url": "https://x.com/LindaLSingh",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_7",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Ananth Narayanan",
+      "x_handle": "@ANarayanan24",
+      "post_url": "https://x.com/ANarayanan24",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_8",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Andy Jackson",
+      "x_handle": "@andyinrok",
+      "post_url": "https://x.com/andyinrok",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_9",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Archit Batlaw",
+      "x_handle": "@archittbatlaw",
+      "post_url": "https://x.com/archittbatlaw",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_10",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Arvind Krishnan",
+      "x_handle": "@arvindax",
+      "post_url": "https://x.com/arvindax",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_11",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Bradley Bennett",
+      "x_handle": "@HandWFC",
+      "post_url": "https://x.com/HandWFC",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_12",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Bruce Gunacti",
+      "x_handle": "@ScaleandSword",
+      "post_url": "https://x.com/ScaleandSword",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_13",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "David Martinez",
+      "x_handle": "@HeyDmart",
+      "post_url": "https://x.com/HeyDmart",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_14",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Adrien Levinger",
+      "x_handle": "@noemiekessous",
+      "post_url": "https://x.com/noemiekessous",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    },
+    {
+      "id": "opp_15",
+      "priority": "high",
+      "action_type": "follow",
+      "platform": "x",
+      "lead_name": "Anthony Christopher",
+      "x_handle": "@anthonyyoung17",
+      "post_url": "https://x.com/anthonyyoung17",
+      "post_text": "",
+      "drafted_copy": "",
+      "signal_type": "new_icp_lead",
+      "status": "pending"
+    }
+  ],
+  "x_post_ideas": [
+    {
+      "idea": "Most founders I talk to say their biggest ops bottleneck is hiring. But when I dig in, the actual problem is usually that nobody defined what the role needed to do before they posted it. You can't hire well for a job nobody agreed on.",
+      "topic": "hiring clarity"
+    },
+    {
+      "idea": "DTC brands at $2M-$10M don't have a talent problem. They have a decision problem. They need ops and marketing support but keep waiting for the 'perfect' hire instead of testing the model first.",
+      "topic": "DTC team building"
+    }
+  ]
+}

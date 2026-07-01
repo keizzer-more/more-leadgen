@@ -1,0 +1,17 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(bash scripts/*.sh*)",
+      "Bash(chmod +x scripts/*.sh)",
+      "Bash(date*)",
+      "Bash(jq*)",
+      "Bash(curl*)",
+      "Read(data/*)",
+      "Read(config/*)",
+      "Write(data/*)"
+    ]
+  }
+}

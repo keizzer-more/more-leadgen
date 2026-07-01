@@ -1,0 +1,46 @@
+{
+  "_comment": "Google Sheets config. Spreadsheet ID is in the URL: https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit",
+  "spreadsheet_id": "1lmKI0lBSugx55oMherybjUlr_v_DpQ1Yaa-9CXYw3lE",
+  "sheets": {
+    "leads": {
+      "tab_name": "Leads",
+      "range": "Leads!A:O",
+      "header_row": 1,
+      "status_col": "L",
+      "last_touch_col": "M",
+      "columns": {
+        "A": "Name",
+        "B": "Company",
+        "C": "Title",
+        "D": "Industry",
+        "E": "LinkedIn URL",
+        "F": "X URL",
+        "G": "Company Size",
+        "H": "Funding Stage",
+        "I": "Region",
+        "J": "Source",
+        "K": "Date Found",
+        "L": "Status",
+        "M": "Last Touch",
+        "N": "Notes",
+        "O": "X Handle"
+      }
+    },
+    "engagement_log": {
+      "tab_name": "Engagement Log",
+      "range": "Engagement Log!A:I",
+      "header_row": 1,
+      "columns": {
+        "A": "Date",
+        "B": "Lead Name",
+        "C": "Platform",
+        "D": "Action Type",
+        "E": "Post URL",
+        "F": "Copy Used",
+        "G": "Status",
+        "H": "Executed",
+        "I": "Lead Response"
+      }
+    }
+  }
+}

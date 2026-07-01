@@ -1,0 +1,313 @@
+{
+  "_note": "Client-match ICP \u2014 derived from More's existing client base (~200 companies). Used for 'find similar leads' runs. Keeps the same segment structure as icp.json so Scout can consume it directly.",
+  "regions": [
+    "US",
+    "UK",
+    "AU",
+    "CA",
+    "EU"
+  ],
+  "segments": [
+    {
+      "id": "dtc_supplements_wellness",
+      "label": "DTC Supplement & Wellness Brands",
+      "industry": "DTC / Ecommerce",
+      "tier": 1,
+      "inspiration_clients": [
+        "juvenon.com",
+        "stemregen.co",
+        "astroflav.com",
+        "apenutrition.co.uk",
+        "formologylab.com",
+        "burstoralcare.com"
+      ],
+      "linkedin_search_queries": [
+        "DTC supplement brand founder CEO",
+        "nutraceutical brand founder CEO ecommerce",
+        "wellness supplement brand founder COO",
+        "health supplement DTC founder scaling team"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "COO",
+        "Owner",
+        "President"
+      ],
+      "company_size_range": "2-50",
+      "notes": "Strong match: supplement & wellness DTC brands with 2-20 person teams",
+      "x_search_queries": [
+        "\"supplement brand\" founder CEO",
+        "\"wellness brand\" founder scaling",
+        "\"nutraceutical\" founder DTC"
+      ]
+    },
+    {
+      "id": "dtc_apparel_accessories",
+      "label": "DTC Apparel & Accessories Brands",
+      "industry": "DTC / Ecommerce",
+      "tier": 1,
+      "inspiration_clients": [
+        "tradlands.com",
+        "comradsocks.com",
+        "thesockfactory.com",
+        "orttu.com",
+        "jambys.com",
+        "farmersdefense.com",
+        "baboontothemoon.com"
+      ],
+      "linkedin_search_queries": [
+        "DTC apparel brand founder CEO Shopify",
+        "clothing brand founder scaling team ecommerce",
+        "direct to consumer fashion brand CEO founder",
+        "DTC accessories brand founder remote team"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner",
+        "President"
+      ],
+      "company_size_range": "2-50",
+      "notes": "DTC apparel/accessories brands 2-50 employees, Shopify-native",
+      "x_search_queries": [
+        "\"apparel brand\" founder CEO",
+        "\"clothing brand\" founder Shopify",
+        "\"DTC fashion\" founder scaling team"
+      ]
+    },
+    {
+      "id": "dtc_food_beverage",
+      "label": "DTC Food & Beverage Brands",
+      "industry": "DTC / Ecommerce",
+      "tier": 1,
+      "inspiration_clients": [
+        "thefishsociety.co.uk",
+        "kolkatachai.co",
+        "feastandfettle.com",
+        "officelibations.com",
+        "meilivodka.com",
+        "theconsciousbar.co",
+        "katkin.com"
+      ],
+      "linkedin_search_queries": [
+        "DTC food brand founder CEO ecommerce",
+        "direct to consumer beverage brand founder",
+        "specialty food brand founder scaling operations",
+        "DTC snack brand founder remote team"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner",
+        "President"
+      ],
+      "company_size_range": "2-50",
+      "notes": "DTC food/bev including specialty, alcohol, pet food \u2014 subscription models a plus",
+      "x_search_queries": [
+        "\"food brand\" founder CEO",
+        "\"beverage brand\" founder scaling",
+        "\"DTC food\" founder operations"
+      ]
+    },
+    {
+      "id": "dtc_home_decor",
+      "label": "DTC Home Decor & Furniture Brands",
+      "industry": "DTC / Ecommerce",
+      "tier": 1,
+      "inspiration_clients": [
+        "calicowallpaper.com",
+        "grainwoodfurniture.com",
+        "loribeds.com",
+        "colorcord.com",
+        "groundluxe.com",
+        "gingiber.com",
+        "arbormade.co"
+      ],
+      "linkedin_search_queries": [
+        "DTC home decor brand founder CEO Shopify",
+        "furniture brand founder direct to consumer",
+        "home goods brand founder scaling team",
+        "DTC bedding wallpaper decor founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner",
+        "President"
+      ],
+      "company_size_range": "2-50",
+      "notes": "DTC home brands \u2014 furniture, decor, bedding, wallpaper",
+      "x_search_queries": [
+        "\"home decor\" founder CEO brand",
+        "\"furniture brand\" founder Shopify",
+        "\"home goods\" founder DTC scaling"
+      ]
+    },
+    {
+      "id": "ecomm_growth_agencies",
+      "label": "Ecommerce Growth & Performance Marketing Agencies",
+      "industry": "Marketing Agencies",
+      "tier": 1,
+      "inspiration_clients": [
+        "kynship.co",
+        "hottgrowth.com",
+        "ajfgrowth.com",
+        "commonthreadco.com",
+        "odysseyagency.com",
+        "getadsvice.com",
+        "wildfiredigital.com.au"
+      ],
+      "linkedin_search_queries": [
+        "ecommerce marketing agency founder CEO",
+        "DTC growth agency founder Shopify clients",
+        "performance marketing agency founder ecommerce",
+        "influencer marketing agency founder DTC brands"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner",
+        "Managing Director",
+        "President"
+      ],
+      "company_size_range": "2-30",
+      "notes": "Agencies with DTC/ecomm client roster, 2-30 employees, founder-led",
+      "x_search_queries": [
+        "\"ecommerce agency\" founder CEO",
+        "\"DTC agency\" founder clients",
+        "\"Shopify agency\" founder scaling"
+      ]
+    },
+    {
+      "id": "boutique_law_firms",
+      "label": "Boutique & Specialty Law Firms",
+      "industry": "Legal Firms",
+      "tier": 1,
+      "inspiration_clients": [
+        "smalberglaw.com",
+        "klme.law",
+        "integriti.law"
+      ],
+      "linkedin_search_queries": [
+        "law firm founder managing partner boutique",
+        "boutique law firm founder scaling operations",
+        "solo law firm managing partner growing team",
+        "entertainment IP business law firm founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "Managing Partner",
+        "Owner",
+        "Principal",
+        "Partner"
+      ],
+      "company_size_range": "2-25",
+      "notes": "Small/boutique firms, managing partner who handles ops decisions",
+      "x_search_queries": [
+        "\"law firm\" managing partner founder",
+        "\"attorney\" founder boutique practice",
+        "\"law\" founder partner scaling"
+      ]
+    },
+    {
+      "id": "cpa_accounting_firms",
+      "label": "CPA & Accounting Firms",
+      "industry": "Finance / Accounting / CPA Firms",
+      "tier": 1,
+      "inspiration_clients": [
+        "spitzcpa.com"
+      ],
+      "linkedin_search_queries": [
+        "CPA firm founder owner growing team",
+        "accounting firm founder scaling operations",
+        "bookkeeping firm founder CEO",
+        "tax advisory firm founder remote team"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Owner",
+        "Managing Partner",
+        "Principal"
+      ],
+      "company_size_range": "2-30",
+      "notes": "Small CPA/accounting firms run by founder, 2-30 staff",
+      "x_search_queries": [
+        "\"CPA firm\" founder owner",
+        "\"accounting firm\" founder scaling",
+        "\"tax\" founder CPA firm owner"
+      ]
+    },
+    {
+      "id": "dtc_sports_outdoor",
+      "label": "DTC Sports, Outdoor & Fitness Brands",
+      "industry": "DTC / Ecommerce",
+      "tier": 2,
+      "inspiration_clients": [
+        "liftfoils.com",
+        "zcaddystore.com",
+        "caleygolf.com",
+        "seedstosummit.com",
+        "wonderyoutdoors.com",
+        "stickmobility.com"
+      ],
+      "linkedin_search_queries": [
+        "DTC sports brand founder CEO ecommerce",
+        "outdoor gear brand founder scaling team",
+        "DTC fitness equipment brand founder",
+        "sports accessories brand founder direct to consumer"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner",
+        "President"
+      ],
+      "company_size_range": "2-50",
+      "notes": "DTC sports/outdoor brands with ecommerce-first model",
+      "x_search_queries": [
+        "\"outdoor brand\" founder CEO",
+        "\"sports brand\" founder DTC",
+        "\"fitness brand\" founder scaling"
+      ]
+    },
+    {
+      "id": "dtc_beauty_personal_care",
+      "label": "DTC Beauty & Personal Care Brands",
+      "industry": "DTC / Ecommerce",
+      "tier": 1,
+      "inspiration_clients": [
+        "kesterblack.com",
+        "purdyandfigg.com",
+        "covetandmane.com",
+        "kallistia.com"
+      ],
+      "linkedin_search_queries": [
+        "DTC beauty brand founder CEO Shopify",
+        "clean beauty brand founder scaling remote",
+        "personal care brand founder direct to consumer",
+        "cosmetics skincare brand founder growing team"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner"
+      ],
+      "company_size_range": "2-30",
+      "notes": "DTC beauty/personal care \u2014 clean beauty, nail, skincare, pet grooming",
+      "x_search_queries": [
+        "\"beauty brand\" founder CEO",
+        "\"clean beauty\" founder scaling",
+        "\"skincare brand\" founder DTC"
+      ]
+    }
+  ]
+}

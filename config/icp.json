@@ -1,0 +1,409 @@
+{
+  "_comment": "ICP configuration. Regions in order of preference. Industries by tier.",
+  "regions": [
+    "US",
+    "UK",
+    "AU",
+    "CA",
+    "EU"
+  ],
+  "region_search_terms": {
+    "US": "United States",
+    "UK": "United Kingdom",
+    "AU": "Australia",
+    "CA": "Canada",
+    "EU": "Europe"
+  },
+  "industry_tiers": {
+    "tier1": [
+      "DTC / Ecommerce",
+      "Marketing Agencies",
+      "Finance / Accounting / CPA Firms",
+      "Licensing & Consumer Products",
+      "Professional Services",
+      "Healthcare Admin"
+    ],
+    "tier2": [
+      "Construction & Home Services",
+      "SaaS",
+      "Cannabis",
+      "Legal Firms",
+      "Real Estate",
+      "Insurance Agencies"
+    ],
+    "tier3": [
+      "AI Agencies / AI Consulting",
+      "Manufacturing",
+      "Logistics & Supply Chain",
+      "Education / Training Companies",
+      "Travel & Hospitality"
+    ]
+  },
+  "segments": [
+    {
+      "id": "dtc_ecommerce",
+      "label": "DTC / E-commerce Founders",
+      "industry": "DTC / Ecommerce",
+      "tier": 1,
+      "linkedin_search_queries": [
+        "ecommerce founder DTC brand",
+        "direct to consumer founder CEO",
+        "Shopify brand founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner"
+      ],
+      "x_search_queries": [
+        "\"DTC brand\" founder CEO",
+        "\"ecommerce founder\" Shopify scaling",
+        "\"direct to consumer\" founder brand"
+      ],
+      "company_size_range": "5-500",
+      "notes": "Scaling ops, fulfillment, or customer teams. Look for brands doing $1M+ revenue."
+    },
+    {
+      "id": "marketing_agencies",
+      "label": "Marketing Agency Founders",
+      "industry": "Marketing Agencies",
+      "tier": 1,
+      "linkedin_search_queries": [
+        "marketing agency founder CEO",
+        "digital marketing agency owner",
+        "creative agency founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Owner",
+        "Managing Director",
+        "Co-Founder"
+      ],
+      "x_search_queries": [
+        "\"marketing agency\" founder CEO",
+        "\"ecommerce agency\" founder owner",
+        "\"agency founder\" clients team"
+      ],
+      "company_size_range": "5-200",
+      "notes": "Growing headcount, hiring creatives, account managers, or operations roles."
+    },
+    {
+      "id": "finance_accounting",
+      "label": "Finance / Accounting / CPA Firm Founders",
+      "industry": "Finance / Accounting / CPA Firms",
+      "tier": 1,
+      "linkedin_search_queries": [
+        "CPA firm founder owner",
+        "accounting firm CEO founder",
+        "bookkeeping company founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "Owner",
+        "CEO",
+        "Managing Partner",
+        "Principal"
+      ],
+      "x_search_queries": [
+        "\"CPA firm\" founder owner",
+        "\"accounting firm\" founder scaling",
+        "\"bookkeeping\" founder CEO clients"
+      ],
+      "company_size_range": "3-100",
+      "notes": "Growing staff with bookkeepers, accountants, admin. Overhead-sensitive."
+    },
+    {
+      "id": "licensing_consumer_products",
+      "label": "Licensing & Consumer Products Founders",
+      "industry": "Licensing & Consumer Products",
+      "tier": 1,
+      "linkedin_search_queries": [
+        "consumer products founder CEO",
+        "brand licensing founder",
+        "CPG founder consumer goods"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner"
+      ],
+      "x_search_queries": [
+        "\"consumer brand\" founder CEO",
+        "\"CPG\" founder scaling team",
+        "\"brand licensing\" founder"
+      ],
+      "company_size_range": "5-300",
+      "notes": "Building brand ops, customer service, and supply chain teams."
+    },
+    {
+      "id": "professional_services",
+      "label": "Professional Services Founders",
+      "industry": "Professional Services",
+      "tier": 1,
+      "linkedin_search_queries": [
+        "consulting firm founder CEO",
+        "coaching company founder owner",
+        "recruiting firm founder CEO"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Owner",
+        "Managing Partner",
+        "Principal"
+      ],
+      "x_search_queries": [
+        "\"consulting firm\" founder CEO",
+        "\"professional services\" founder scaling",
+        "\"coaching company\" founder CEO"
+      ],
+      "company_size_range": "3-150",
+      "notes": "Consulting, coaching, recruiting firms growing their delivery team."
+    },
+    {
+      "id": "healthcare_admin",
+      "label": "Healthcare Admin Founders",
+      "industry": "Healthcare Admin",
+      "tier": 1,
+      "linkedin_search_queries": [
+        "medical billing company founder",
+        "healthcare virtual assistant company founder CEO",
+        "medical practice management owner"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Owner",
+        "Practice Administrator"
+      ],
+      "x_search_queries": [
+        "\"medical billing\" founder CEO",
+        "\"healthcare\" founder scaling team",
+        "\"practice management\" founder owner"
+      ],
+      "company_size_range": "5-200",
+      "notes": "Medical billing, virtual assistants, schedulers. High admin headcount needs."
+    },
+    {
+      "id": "construction_home_services",
+      "label": "Construction & Home Services Founders",
+      "industry": "Construction & Home Services",
+      "tier": 2,
+      "linkedin_search_queries": [
+        "construction company founder owner",
+        "home services company founder CEO",
+        "contracting business founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "Owner",
+        "CEO",
+        "President"
+      ],
+      "x_search_queries": [
+        "\"construction\" founder owner scaling",
+        "\"home services\" founder CEO",
+        "\"contracting\" founder operations"
+      ],
+      "company_size_range": "10-300",
+      "notes": "Scaling admin, project coordination, and ops teams."
+    },
+    {
+      "id": "saas",
+      "label": "SaaS Founders (Seed to Series B)",
+      "industry": "SaaS",
+      "tier": 2,
+      "linkedin_search_queries": [
+        "SaaS founder seed series A",
+        "software startup founder CEO",
+        "B2B SaaS co-founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder"
+      ],
+      "x_search_queries": [
+        "\"SaaS founder\" hiring team",
+        "\"startup founder\" scaling ops",
+        "\"B2B SaaS\" founder CEO"
+      ],
+      "company_size_range": "5-200",
+      "notes": "Seed to Series B. Building non-engineering functions: CS, ops, marketing."
+    },
+    {
+      "id": "legal_firms",
+      "label": "Legal Firm Founders",
+      "industry": "Legal Firms",
+      "tier": 2,
+      "linkedin_search_queries": [
+        "law firm founder managing partner",
+        "legal services firm owner founder",
+        "boutique law firm founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "Managing Partner",
+        "Owner",
+        "Principal Attorney"
+      ],
+      "x_search_queries": [
+        "\"law firm\" managing partner founder",
+        "\"attorney\" founder law practice",
+        "\"boutique law\" founder partner"
+      ],
+      "company_size_range": "5-150",
+      "notes": "Hiring paralegals, intake coordinators, legal assistants, admin."
+    },
+    {
+      "id": "real_estate",
+      "label": "Real Estate Founders",
+      "industry": "Real Estate",
+      "tier": 2,
+      "linkedin_search_queries": [
+        "real estate investment company founder",
+        "property management company founder",
+        "real estate acquisitions founder CEO"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Owner",
+        "Managing Director"
+      ],
+      "x_search_queries": [
+        "\"real estate\" founder CEO scaling",
+        "\"property\" founder operations team",
+        "\"real estate\" broker founder"
+      ],
+      "company_size_range": "5-200",
+      "notes": "Property management, acquisitions, admin, transaction coordinators."
+    },
+    {
+      "id": "insurance_agencies",
+      "label": "Insurance Agency Owners",
+      "industry": "Insurance Agencies",
+      "tier": 2,
+      "linkedin_search_queries": [
+        "insurance agency owner founder",
+        "independent insurance agency owner",
+        "insurance brokerage founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "Owner",
+        "Principal",
+        "President"
+      ],
+      "x_search_queries": [
+        "\"insurance agency\" founder CEO",
+        "\"insurance\" founder owner scaling",
+        "\"independent insurance\" founder"
+      ],
+      "company_size_range": "5-100",
+      "notes": "CSRs, admin, account coordinators. High volume of admin-type roles."
+    },
+    {
+      "id": "ai_agencies",
+      "label": "AI Agency / AI Consulting Founders",
+      "industry": "AI Agencies / AI Consulting",
+      "tier": 3,
+      "linkedin_search_queries": [
+        "AI agency founder CEO",
+        "AI consulting firm founder",
+        "artificial intelligence consulting founder"
+      ],
+      "linkedin_title_filters": [
+        "Founder",
+        "CEO",
+        "Co-Founder",
+        "Owner"
+      ],
+      "x_search_queries": [
+        "\"AI agency\" founder CEO",
+        "\"AI consulting\" founder scaling",
+        "\"artificial intelligence\" founder agency"
+      ],
+      "company_size_range": "3-100",
+      "notes": "Opportunistic. May need ops, client success, or admin as they scale."
+    },
+    {
+      "id": "coo_heads_of_ops",
+      "label": "COOs and Heads of Operations",
+      "industry": "Unknown",
+      "tier": 1,
+      "linkedin_search_queries": [
+        "COO startup operations",
+        "Head of Operations startup scale",
+        "VP Operations growing company"
+      ],
+      "linkedin_title_filters": [
+        "COO",
+        "Chief Operating Officer",
+        "Head of Operations",
+        "VP Operations",
+        "Director of Operations"
+      ],
+      "x_search_queries": [
+        "\"head of operations\" founder scaling",
+        "\"COO\" founder operations",
+        "\"director of operations\" founder CEO"
+      ],
+      "company_size_range": "10-200",
+      "notes": "These people ARE the buyer. They feel the hiring pain directly. High intent if posting about team challenges."
+    }
+  ],
+  "buying_signal_keywords": {
+    "high_intent": [
+      "bad hire",
+      "can't find good people",
+      "interviews taking forever",
+      "we had to let someone go",
+      "hiring nightmare",
+      "can't afford full-time",
+      "need a COO",
+      "first hire is hardest",
+      "burned by a hire",
+      "we tried a recruiter",
+      "staffing agency",
+      "contractor vs employee",
+      "too expensive to hire",
+      "fractional"
+    ],
+    "medium_intent": [
+      "scaling the team",
+      "adding headcount",
+      "growing fast",
+      "first ops hire",
+      "hiring plan",
+      "team expansion",
+      "remote team is hard",
+      "distributed team challenges",
+      "async isn't working",
+      "overhead is killing us",
+      "burn rate",
+      "lean team",
+      "doing more with less"
+    ],
+    "low_intent": [
+      "remote work",
+      "hiring",
+      "team culture",
+      "operations",
+      "AI tools",
+      "productivity",
+      "scaling",
+      "startup life"
+    ]
+  },
+  "exclude_signals": [
+    "job posting",
+    "we're hiring",
+    "apply now",
+    "open roles",
+    "join our team"
+  ]
+}

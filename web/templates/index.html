@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MORE. Lead Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0C0C0C;
+  --card: #141414;
+  --card2: #1A1A1A;
+  --border: #242424;
+  --green: #AAFF00;
+  --green-dim: rgba(170,255,0,0.12);
+  --green-mid: rgba(170,255,0,0.25);
+  --orange: #FF6B35;
+  --orange-dim: rgba(255,107,53,0.12);
+  --orange-mid: rgba(255,107,53,0.25);
+  --white: #FFFFFF;
+  --gray: #888888;
+  --gray-dim: #333333;
+  --priority: #FF6B35;
+  --engaged: #AAFF00;
+  --warm: #FFB800;
+  --following: #A855F7;
+  --new-: #4A9EFF;
+  --converted: #00D1A0;
+  --skipped: #444444;
+}
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; background: var(--bg); color: var(--white); overflow: hidden; }
+[x-cloak] { display: none !important; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+/* Layout */
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* Top bar */
+.topbar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.logo { display: flex; align-items: center; gap: 10px; margin-right: 8px; }
+.logo-mark { width: 34px; height: 34px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.logo-mark svg { width: 18px; height: 18px; }
+.logo-text { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; color: var(--white); }
+.logo-text span { color: var(--green); }
+
+.nav-pills { display: flex; gap: 6px; flex: 1; }
+.nav-pill { display: flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 100px; font-size: 13px; font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: all 0.15s; color: var(--gray); background: transparent; }
+.nav-pill:hover { color: var(--white); border-color: var(--border); background: var(--card); }
+.nav-pill.active { background: var(--card2); border-color: var(--border); color: var(--white); }
+.nav-pill .pill-icon { font-size: 14px; }
+.nav-pill .badge { background: var(--green); color: #000; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 100px; min-width: 18px; text-align: center; }
+
+.topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.search-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; color: var(--gray); transition: all 0.15s; }
+.search-btn:hover { color: var(--white); border-color: #444; }
+.user-chip { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 5px 12px 5px 6px; }
+.user-avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #66bb00); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #000; }
+.user-name { font-size: 12px; font-weight: 500; color: var(--white); }
+.user-handle { font-size: 11px; color: var(--gray); }
+.read-only-badge { background: var(--orange-dim); border: 1px solid rgba(255,107,53,0.3); color: var(--orange); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 100px; letter-spacing: 0.05em; }
+
+/* Filter bar */
+.filterbar { display: flex; align-items: center; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.filter-chip { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 6px 12px; font-size: 12px; color: var(--gray); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.filter-chip select { background: transparent; border: none; outline: none; font-size: 12px; color: inherit; font-family: inherit; cursor: pointer; appearance: none; }
+.filter-chip:hover { border-color: #444; color: var(--white); }
+.filter-chip.active { border-color: rgba(170,255,0,0.4); background: var(--green-dim); color: var(--green); }
+.filter-sep { margin-left: auto; }
+.refresh-btn { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 6px 14px; font-size: 12px; color: var(--gray); cursor: pointer; transition: all 0.15s; }
+.refresh-btn:hover { color: var(--white); border-color: #444; }
+
+/* Content */
+.content { flex: 1; overflow: hidden; }
+.view { display: none; height: 100%; overflow-y: auto; padding: 20px 24px; }
+.view.active { display: block; }
+
+/* DASHBOARD GRID */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr 1.5fr; grid-template-rows: auto auto; gap: 12px; }
+@media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); }
+.card-menu { color: var(--gray); font-size: 16px; cursor: pointer; }
+
+/* KPI Metric Cards */
+.metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.metric-item {}
+.metric-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); margin-bottom: 6px; }
+.metric-value { font-size: 32px; font-weight: 900; color: var(--white); line-height: 1; letter-spacing: -0.02em; }
+.metric-value.green { color: var(--green); }
+.metric-value.orange { color: var(--orange); }
+.metric-sub { font-size: 11px; color: var(--gray); margin-top: 4px; }
+.metric-indicator { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; margin-top: 6px; }
+.metric-indicator.up { color: var(--green); }
+.metric-indicator.neutral { color: var(--gray); }
+.mini-chart { margin-top: 10px; height: 36px; position: relative; }
+
+/* Bubble / Dot Matrix */
+.bubble-grid { display: flex; flex-direction: column; gap: 10px; }
+.bubble-row { display: flex; align-items: center; gap: 10px; }
+.bubble-row-label { font-size: 11px; color: var(--gray); width: 160px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble-dots { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+.bubble-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; flex-shrink: 0; }
+.bubble-dot.green { background: var(--green); color: #000; }
+.bubble-dot.orange { background: var(--orange); color: #fff; }
+.bubble-dot.gray { background: var(--gray-dim); color: var(--gray); }
+.bubble-dot.big { width: 32px; height: 32px; font-size: 10px; }
+.bubble-legend { display: flex; gap: 14px; margin-top: 14px; }
+.bubble-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--gray); }
+.bubble-legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+/* Timeline / Gantt */
+.timeline-rows { display: flex; flex-direction: column; gap: 10px; }
+.timeline-row { display: flex; align-items: center; gap: 12px; }
+.timeline-date { font-size: 11px; color: var(--gray); width: 50px; flex-shrink: 0; font-family: 'SF Mono', monospace; }
+.timeline-bar-wrap { flex: 1; position: relative; height: 28px; }
+.timeline-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; min-width: 28px; transition: width 0.4s ease; }
+.timeline-bar.green { background: var(--green); }
+.timeline-bar.orange { background: var(--orange); }
+.timeline-bar span { font-size: 11px; font-weight: 700; color: #000; }
+.timeline-bar.orange span { color: #fff; }
+.timeline-avatars { display: flex; margin-left: 8px; }
+.timeline-avatar { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--card); display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; margin-left: -6px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+.timeline-count { font-size: 11px; color: var(--gray); margin-left: 8px; flex-shrink: 0; width: 24px; text-align: right; }
+.timeline-axis { display: flex; gap: 0; margin-top: 8px; padding-left: 62px; }
+.timeline-axis span { flex: 1; font-size: 10px; color: #333; text-align: center; }
+
+/* Status pills */
+.pill { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 100px; }
+.pill-priority { background: var(--orange-dim); color: var(--orange); }
+.pill-engaged { background: var(--green-dim); color: var(--green); }
+.pill-warm { background: rgba(255,184,0,0.12); color: #FFB800; }
+.pill-following { background: rgba(168,85,247,0.12); color: #A855F7; }
+.pill-new { background: rgba(74,158,255,0.12); color: #4A9EFF; }
+.pill-converted { background: rgba(0,209,160,0.12); color: #00D1A0; }
+.pill-skipped { background: #1e1e1e; color: #555; }
+
+/* LEADS TABLE */
+.leads-view { height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.search-bar { display: flex; gap: 8px; }
+.search-input { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 9px 16px 9px 38px; font-size: 13px; color: var(--white); outline: none; position: relative; transition: border-color 0.15s; font-family: inherit; }
+.search-input:focus { border-color: rgba(170,255,0,0.4); }
+.search-wrap { position: relative; flex: 1; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 14px; pointer-events: none; }
+.filter-select { background: var(--card); border: 1px solid var(--border); border-radius: 100px; padding: 9px 16px; font-size: 12px; color: var(--gray); outline: none; cursor: pointer; font-family: inherit; transition: border-color 0.15s; appearance: none; }
+.filter-select:focus { border-color: rgba(170,255,0,0.4); color: var(--white); }
+.table-wrap { flex: 1; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { text-align: left; padding: 13px 16px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); border-bottom: 1px solid var(--border); background: var(--card); position: sticky; top: 0; }
+tbody tr { border-bottom: 1px solid rgba(36,36,36,0.6); cursor: pointer; transition: background 0.1s; }
+tbody tr:hover { background: var(--card2); }
+tbody tr:last-child { border-bottom: none; }
+td { padding: 12px 16px; vertical-align: middle; }
+.lead-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.lead-name { font-weight: 600; color: var(--white); font-size: 13px; }
+.lead-meta { font-size: 11px; color: var(--gray); margin-top: 1px; }
+.tier-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+.tier-1 { background: var(--green-dim); color: var(--green); }
+.tier-2 { background: var(--orange-dim); color: var(--orange); }
+.tier-3 { background: #1e1e1e; color: #666; }
+.social-link { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; text-decoration: none; margin-right: 4px; transition: all 0.15s; display: inline-block; }
+.social-link.li { background: rgba(10,102,194,0.15); color: #4A9EFF; }
+.social-link.li:hover { background: rgba(10,102,194,0.3); }
+.social-link.x { background: var(--card2); color: var(--gray); }
+.social-link.x:hover { color: var(--white); background: #2a2a2a; }
+.pagination { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--gray); padding: 4px 0; }
+.page-btn { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 12px; color: var(--gray); cursor: pointer; transition: all 0.15s; font-family: inherit; }
+.page-btn:hover:not(:disabled) { color: var(--white); border-color: #444; }
+.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ACTIVITY */
+.activity-header { display: flex; align-items: center; justify-content: space-between; }
+.btn-add { background: var(--green); color: #000; font-size: 12px; font-weight: 700; padding: 8px 18px; border-radius: 100px; cursor: pointer; border: none; font-family: inherit; transition: all 0.15s; letter-spacing: 0.05em; }
+.btn-add:hover { background: #c0ff33; }
+.activity-list { display: flex; flex-direction: column; gap: 8px; }
+.activity-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; display: flex; align-items: flex-start; gap: 14px; transition: border-color 0.15s; }
+.activity-item:hover { border-color: #333; }
+.activity-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.activity-icon.li { background: rgba(10,102,194,0.15); }
+.activity-icon.x  { background: var(--card2); }
+.activity-body { flex: 1; min-width: 0; }
+.activity-action { font-size: 13px; font-weight: 600; color: var(--white); }
+.activity-lead { color: var(--green); cursor: pointer; }
+.activity-lead:hover { text-decoration: underline; }
+.activity-copy { font-size: 12px; color: var(--gray); margin-top: 3px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-meta { font-size: 11px; color: #444; margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+.activity-status { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 100px; flex-shrink: 0; }
+.status-done { background: var(--green-dim); color: var(--green); }
+.status-pending { background: rgba(255,184,0,0.12); color: #FFB800; }
+
+/* INTEL */
+.intel-grid { display: flex; flex-direction: column; gap: 12px; }
+.intel-banner { background: rgba(170,255,0,0.06); border: 1px solid rgba(170,255,0,0.2); border-radius: 12px; padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; font-size: 13px; color: #ccc; }
+.intel-banner strong { color: var(--green); }
+.intel-category { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.intel-cat-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; cursor: pointer; transition: background 0.15s; }
+.intel-cat-header:hover { background: var(--card2); }
+.intel-cat-left { display: flex; align-items: center; gap: 12px; }
+.intel-cat-icon { font-size: 22px; }
+.intel-cat-title { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--white); }
+.intel-cat-sub { font-size: 11px; color: var(--gray); margin-top: 2px; }
+.intel-cat-chevron { color: var(--gray); font-size: 12px; transition: transform 0.2s; }
+.intel-cat-chevron.open { transform: rotate(180deg); }
+.intel-questions { border-top: 1px solid var(--border); }
+.intel-q { padding: 16px 20px; border-bottom: 1px solid rgba(36,36,36,0.6); }
+.intel-q:last-child { border-bottom: none; }
+.intel-q-num { font-size: 10px; font-weight: 700; color: var(--gray); letter-spacing: 0.1em; margin-bottom: 4px; }
+.intel-q-text { font-size: 13px; color: #ccc; margin-bottom: 8px; }
+.intel-answer { font-size: 12px; background: var(--card2); border-radius: 8px; padding: 10px 14px; }
+.intel-answer.has-data { color: #ddd; border-left: 2px solid var(--green); }
+.intel-answer.pending { color: #555; font-style: italic; }
+.intel-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.intel-tag { background: rgba(170,255,0,0.08); border: 1px solid rgba(170,255,0,0.15); color: var(--green); font-size: 11px; padding: 3px 10px; border-radius: 100px; }
+
+/* DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: flex; justify-content: flex-end; }
+.drawer-panel { width: 420px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; animation: slideIn 0.2s ease-out; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer-top { padding: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; flex-shrink: 0; }
+.drawer-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #66cc00); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #000; }
+.drawer-name { font-size: 16px; font-weight: 700; color: var(--white); }
+.drawer-role { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.drawer-close { width: 28px; height: 28px; border-radius: 50%; background: var(--card2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--gray); font-size: 13px; transition: all 0.15s; }
+.drawer-close:hover { color: var(--white); border-color: #444; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.drawer-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); margin-bottom: 10px; }
+.social-btns { display: flex; gap: 8px; }
+.social-btn { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 100px; text-decoration: none; transition: all 0.15s; }
+.social-btn.li { background: rgba(10,102,194,0.15); color: #4A9EFF; border: 1px solid rgba(10,102,194,0.3); }
+.social-btn.li:hover { background: rgba(10,102,194,0.3); }
+.social-btn.xb { background: var(--card2); color: #ddd; border: 1px solid var(--border); }
+.social-btn.xb:hover { background: #2a2a2a; color: var(--white); }
+.status-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.status-btn { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px; border-radius: 100px; cursor: pointer; transition: all 0.15s; border: 1px solid var(--border); background: transparent; color: var(--gray); font-family: inherit; }
+.status-btn:hover { border-color: #444; color: var(--white); }
+.status-btn.active-priority { border-color: rgba(255,107,53,0.5); background: var(--orange-dim); color: var(--orange); }
+.status-btn.active-engaged  { border-color: rgba(170,255,0,0.5); background: var(--green-dim); color: var(--green); }
+.status-btn.active-warm     { border-color: rgba(255,184,0,0.5); background: rgba(255,184,0,0.12); color: #FFB800; }
+.status-btn.active-following{ border-color: rgba(168,85,247,0.5); background: rgba(168,85,247,0.12); color: #A855F7; }
+.status-btn.active-new      { border-color: rgba(74,158,255,0.5); background: rgba(74,158,255,0.12); color: #4A9EFF; }
+.status-btn.active-converted{ border-color: rgba(0,209,160,0.5); background: rgba(0,209,160,0.12); color: #00D1A0; }
+.status-btn.active-skipped  { border-color: #333; background: #1e1e1e; color: #555; }
+.notes-area { width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 13px; color: var(--white); resize: none; outline: none; font-family: inherit; line-height: 1.5; transition: border-color 0.15s; }
+.notes-area:focus { border-color: rgba(170,255,0,0.4); }
+.notes-hint { font-size: 10px; color: #444; margin-top: 4px; }
+.bio-text { font-size: 12px; color: #666; background: var(--card2); border-radius: 10px; padding: 12px; line-height: 1.6; }
+.eng-history { display: flex; flex-direction: column; gap: 8px; }
+.eng-item { background: var(--card2); border-radius: 10px; padding: 10px 14px; display: flex; align-items: flex-start; gap: 10px; }
+.eng-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.eng-dot.li { background: #4A9EFF; }
+.eng-dot.x  { background: var(--gray); }
+.eng-action { font-size: 12px; font-weight: 600; color: var(--white); }
+.eng-copy { font-size: 11px; color: var(--gray); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eng-date { font-size: 10px; color: #444; margin-top: 2px; }
+.eng-empty { font-size: 12px; color: #444; text-align: center; padding: 20px; background: var(--card2); border-radius: 10px; }
+.quick-log { display: flex; flex-direction: column; gap: 8px; }
+.log-select { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-size: 12px; color: var(--white); outline: none; font-family: inherit; appearance: none; width: 100%; transition: border-color 0.15s; }
+.log-select:focus { border-color: rgba(170,255,0,0.4); }
+.log-input { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-size: 12px; color: var(--white); outline: none; font-family: inherit; width: 100%; transition: border-color 0.15s; }
+.log-input:focus { border-color: rgba(170,255,0,0.4); }
+.log-input::placeholder { color: #444; }
+.btn-log { background: var(--green); color: #000; font-size: 12px; font-weight: 800; padding: 10px 20px; border-radius: 100px; cursor: pointer; border: none; font-family: inherit; letter-spacing: 0.06em; transition: all 0.15s; width: 100%; }
+.btn-log:hover { background: #c0ff33; }
+
+/* MODAL */
+.modal-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 100%; max-width: 360px; }
+.modal-title { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 18px; }
+.modal-input { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--white); outline: none; font-family: inherit; width: 100%; margin-bottom: 8px; transition: border-color 0.15s; }
+.modal-input:focus { border-color: rgba(170,255,0,0.4); }
+.modal-input::placeholder { color: #444; }
+.modal-actions { display: flex; gap: 8px; margin-top: 8px; }
+.btn-cancel { flex: 1; background: var(--card2); border: 1px solid var(--border); border-radius: 100px; padding: 10px; font-size: 12px; font-weight: 600; color: var(--gray); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.btn-cancel:hover { color: var(--white); }
+.btn-submit { flex: 1; background: var(--green); border: none; border-radius: 100px; padding: 10px; font-size: 12px; font-weight: 800; color: #000; cursor: pointer; font-family: inherit; letter-spacing: 0.05em; transition: background 0.15s; }
+.btn-submit:hover { background: #c0ff33; }
+
+/* Content Topics */
+.topics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.topic-card { background: var(--card2); border-radius: 12px; padding: 14px; }
+.topic-card-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.topic-card-angle { font-size: 12px; color: var(--gray); line-height: 1.5; }
+</style>
+</head>
+
+<body>
+<div class="app" x-data="app()" x-init="init()" x-cloak>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 18 18" fill="none"><path d="M3 14V4l6 5 6-5v10" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="logo-text">MORE<span>.</span></div>
+    </div>
+
+    <nav class="nav-pills">
+      <template x-for="item in navItems" :key="item.id">
+        <button class="nav-pill" :class="view === item.id ? 'active' : ''" @click="switchView(item.id)">
+          <span class="pill-icon" x-text="item.icon"></span>
+          <span x-text="item.label"></span>
+          <span class="badge" x-show="item.badge && analytics.totals?.[item.badge]" x-text="analytics.totals?.[item.badge]"></span>
+        </button>
+      </template>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="read-only-badge" x-show="isVercel">READ-ONLY</div>
+      <div class="user-chip">
+        <div class="user-avatar">KA</div>
+        <div>
+          <div class="user-name">Keizzer</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filterbar">
+    <div class="filter-chip" :class="statusFilter !== 'all' ? 'active' : ''">
+      <span>Status:</span>
+      <select x-model="statusFilter" @change="applyFilters()" style="color:inherit;padding-left:4px">
+        <option value="all">All</option>
+        <option value="priority">Priority</option>
+        <option value="new">New</option>
+        <option value="engaged">Engaged</option>
+        <option value="warm">Warm</option>
+        <option value="following">Following</option>
+        <option value="converted">Converted</option>
+      </select>
+    </div>
+    <div class="filter-chip" :class="industryFilter !== 'all' ? 'active' : ''">
+      <span>Industry:</span>
+      <select x-model="industryFilter" @change="applyFilters()" style="color:inherit;padding-left:4px">
+        <option value="all">All</option>
+        <template x-for="ind in industryList" :key="ind">
+          <option :value="ind" x-text="ind.replace(' / ',' · ')"></option>
+        </template>
+      </select>
+    </div>
+    <div class="filter-chip" :class="tierFilter !== 'all' ? 'active' : ''">
+      <span>Tier:</span>
+      <select x-model="tierFilter" @change="applyFilters()" style="color:inherit;padding-left:4px">
+        <option value="all">All</option>
+        <option value="1">Tier 1 (ICP)</option>
+        <option value="2">Tier 2</option>
+        <option value="3">Tier 3</option>
+      </select>
+    </div>
+
+    <div class="filter-sep" style="margin-left:auto"></div>
+
+    <button class="refresh-btn" @click="refreshAll()" :style="loading ? 'opacity:0.5' : ''">
+      <span :style="loading ? 'display:inline-block;animation:spin 0.8s linear infinite' : ''">↻</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="view" :class="view === 'dashboard' ? 'active' : ''">
+      <div class="dash-grid">
+
+        <!-- Leads Metrics card -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span class="card-title">Lead Pipeline</span>
+            <span class="card-menu">···</span>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-item">
+              <div class="metric-label">Total Leads</div>
+              <div class="metric-value" x-text="analytics.totals?.total ?? '—'"></div>
+              <div class="metric-indicator up">▲ 93 this week</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Priority</div>
+              <div class="metric-value orange" x-text="analytics.totals?.priority ?? '—'"></div>
+              <div class="metric-indicator neutral">Top ICP focus</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Engaged</div>
+              <div class="metric-value green" x-text="analytics.totals?.engaged ?? '—'"></div>
+              <div class="metric-indicator up" x-show="analytics.totals?.engaged > 0">Active</div>
+              <div class="metric-indicator neutral" x-show="!analytics.totals?.engaged">Not started</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Warm</div>
+              <div class="metric-value" x-text="analytics.totals?.warm ?? '—'"></div>
+              <div class="metric-sub">+ <span x-text="analytics.totals?.converted ?? 0"></span> converted</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Metrics card -->
+        <div class="metric-card">
+          <div class="card-header">
+            <span class="card-title">Engagement</span>
+            <span class="card-menu">···</span>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-item">
+              <div class="metric-label">Actions Taken</div>
+              <div class="metric-value green" x-text="analytics.totals?.total_engagements ?? '—'"></div>
+              <div class="metric-indicator up">LinkedIn + X</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Connects</div>
+              <div class="metric-value" x-text="analytics.engagements_by_type?.linkedin_connect ?? 0"></div>
+              <div class="metric-sub">LinkedIn</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Follows</div>
+              <div class="metric-value" x-text="analytics.engagements_by_type?.follow ?? 0"></div>
+              <div class="metric-sub">X + LinkedIn</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">Following</div>
+              <div class="metric-value" x-text="analytics.totals?.following ?? 0"></div>
+              <div class="metric-sub">In pipeline</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Timeline (Gantt) -->
+        <div class="card" style="grid-row: span 2;">
+          <div class="card-header">
+            <span class="card-title">Activity Timeline</span>
+            <div style="display:flex;gap:12px;font-size:11px;color:var(--gray)">
+              <span><span style="color:var(--green)">●</span> LinkedIn</span>
+              <span><span style="color:var(--orange)">●</span> X</span>
+            </div>
+          </div>
+
+          <div class="timeline-rows">
+            <template x-for="(row, idx) in timelineRows" :key="row.date">
+              <div class="timeline-row">
+                <div class="timeline-date" x-text="row.date"></div>
+                <div class="timeline-bar-wrap">
+                  <div class="timeline-bar"
+                       :class="row.color"
+                       :style="'width:' + row.pct + '%; min-width:' + (row.count > 0 ? '40px' : '0') + ';'">
+                    <span x-show="row.count > 0" x-text="row.count"></span>
+                  </div>
+                </div>
+                <div class="timeline-avatars" x-show="row.avatars.length">
+                  <template x-for="(a, ai) in row.avatars.slice(0,4)" :key="ai">
+                    <div class="timeline-avatar" x-text="a"></div>
+                  </template>
+                </div>
+                <div class="timeline-count" x-text="row.count || ''"></div>
+              </div>
+            </template>
+            <div x-show="timelineRows.length === 0" style="font-size:13px;color:#444;padding:20px 0;text-align:center">No activity yet — start engaging!</div>
+          </div>
+        </div>
+
+        <!-- Industry Bubble Chart -->
+        <div class="card" style="grid-column: span 2;">
+          <div class="card-header">
+            <span class="card-title">Industry Distribution</span>
+            <div class="bubble-legend">
+              <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:var(--green)"></div> Tier 1</div>
+              <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:var(--orange)"></div> Tier 2</div>
+              <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:var(--gray-dim)"></div> Tier 3 / Other</div>
+            </div>
+          </div>
+          <div class="bubble-grid">
+            <template x-for="row in industryBubbles" :key="row.label">
+              <div class="bubble-row">
+                <div class="bubble-row-label" x-text="row.label"></div>
+                <div class="bubble-dots">
+                  <template x-for="(dot, di) in row.dots" :key="di">
+                    <div class="bubble-dot" :class="dot.cls" x-text="dot.n > 0 ? dot.n : ''"></div>
+                  </template>
+                </div>
+                <div style="font-size:11px;color:var(--gray);margin-left:8px;flex-shrink:0" x-text="row.total"></div>
+              </div>
+            </template>
+          </div>
+          <div style="margin-top:14px;font-size:11px;color:#444;">Each dot = up to 20 leads · colored by ICP tier</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════ LEADS ══════════ -->
+    <div class="view" :class="view === 'leads' ? 'active' : ''" style="height:100%;display:flex;flex-direction:column;gap:12px;padding:20px 24px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Leads</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px" x-text="leadsTotal + ' total · page ' + leadsPage + ' of ' + leadsPages"></div>
+        </div>
+      </div>
+
+      <!-- Search + Sort -->
+      <div class="search-bar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input class="search-input" x-model="leadsSearch" @input.debounce.400ms="loadLeads(1)" placeholder="Search name or company…">
+        </div>
+        <select class="filter-select" x-model="leadsSort" @change="loadLeads(1)">
+          <option value="status">Sort: Status</option>
+          <option value="name">Sort: Name A–Z</option>
+          <option value="date">Sort: Date Found</option>
+          <option value="tier">Sort: Tier</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Industry</th>
+              <th>Tier</th>
+              <th>Status</th>
+              <th>Found</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="lead in leads" :key="lead.name">
+              <tr @click="openLead(lead.name)">
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div class="lead-avatar" x-text="initials(lead.name)"></div>
+                    <div>
+                      <div class="lead-name" x-text="lead.name"></div>
+                      <div class="lead-meta" x-text="[lead.title, lead.company].filter(Boolean).join(' · ')"></div>
+                    </div>
+                  </div>
+                </td>
+                <td style="font-size:12px;color:var(--gray)" x-text="lead.industry || '—'"></td>
+                <td>
+                  <span class="tier-badge" :class="'tier-' + (lead.tier || 3)" x-text="lead.tier ? 'T' + lead.tier : '—'"></span>
+                </td>
+                <td>
+                  <span class="pill" :class="'pill-' + (lead.status || 'new')" x-text="lead.status || 'new'"></span>
+                </td>
+                <td style="font-size:11px;color:#444" x-text="lead.date_found || '—'"></td>
+                <td @click.stop>
+                  <a x-show="lead.linkedin_url" :href="lead.linkedin_url" target="_blank" class="social-link li">in</a>
+                  <a x-show="lead.x_url" :href="lead.x_url" target="_blank" class="social-link x">𝕏</a>
+                </td>
+              </tr>
+            </template>
+            <tr x-show="leads.length === 0">
+              <td colspan="6" style="text-align:center;color:#444;padding:40px;font-size:13px">No leads match your filters</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span x-text="'Showing ' + leads.length + ' of ' + leadsTotal + ' leads'"></span>
+        <div style="display:flex;gap:8px">
+          <button class="page-btn" @click="loadLeads(leadsPage - 1)" :disabled="leadsPage <= 1">← Prev</button>
+          <button class="page-btn" @click="loadLeads(leadsPage + 1)" :disabled="leadsPage >= leadsPages">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ ACTIVITY ══════════ -->
+    <div class="view" :class="view === 'activity' ? 'active' : ''">
+      <div class="activity-header" style="margin-bottom:16px">
+        <div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Activity</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px" x-text="engagements.length + ' total actions logged'"></div>
+        </div>
+        <button class="btn-add" @click="showLogModal = true">+ Log Action</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <select class="filter-select" x-model="activityFilter" @change="loadEngagements()">
+          <option value="all">All Actions</option>
+          <option value="linkedin_connect">LinkedIn Connect</option>
+          <option value="follow">Follow</option>
+          <option value="comment">Comment</option>
+          <option value="like">Like</option>
+          <option value="reply">Reply</option>
+          <option value="dm">DM</option>
+          <option value="note">Note</option>
+        </select>
+      </div>
+
+      <div class="activity-list">
+        <template x-for="(eng, idx) in engagements" :key="idx">
+          <div class="activity-item">
+            <div class="activity-icon" :class="eng.platform === 'linkedin' ? 'li' : 'x'">
+              <span x-text="eng.platform === 'linkedin' ? '💼' : '𝕏'"></span>
+            </div>
+            <div class="activity-body">
+              <div class="activity-action">
+                <span x-text="actionLabel(eng.action_type)"></span>
+                <span style="color:var(--gray)"> · </span>
+                <span class="activity-lead" x-text="eng.lead_name" @click="openLead(eng.lead_name)"></span>
+              </div>
+              <div class="activity-copy" x-show="eng.copy_used" x-text="'\"' + eng.copy_used + '\"'"></div>
+              <div class="activity-meta">
+                <span x-text="eng.date"></span>
+                <a x-show="eng.post_url" :href="eng.post_url" target="_blank" style="color:var(--green);font-size:11px">View post ↗</a>
+                <span x-show="eng.lead_response" style="color:var(--green)" x-text="'💬 ' + eng.lead_response"></span>
+              </div>
+            </div>
+            <span class="activity-status" :class="eng.executed ? 'status-done' : 'status-pending'" x-text="eng.executed ? 'Done' : 'Pending'"></span>
+          </div>
+        </template>
+        <div x-show="engagements.length === 0" style="text-align:center;color:#444;padding:60px 20px;font-size:13px">No engagements logged. Start reaching out to your priority leads!</div>
+      </div>
+    </div>
+
+    <!-- ══════════ INTEL ══════════ -->
+    <div class="view" :class="view === 'intel' ? 'active' : ''">
+      <div style="margin-bottom:16px">
+        <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Market Intelligence</div>
+        <div style="font-size:12px;color:var(--gray);margin-top:2px">Answers derived from current lead data. Daily intelligence system populates this automatically.</div>
+      </div>
+
+      <div class="intel-banner" style="margin-bottom:16px" x-show="intel.data_coverage">
+        <span>📊</span>
+        <div><strong>Data coverage:</strong> <span x-text="(intel.data_coverage?.leads_with_notes || 0) + ' leads with bio data · ' + (intel.data_coverage?.leads_with_linkedin || 0) + ' LinkedIn URLs · ' + (intel.data_coverage?.total_engagements || 0) + ' engagements tracked'"></span></div>
+      </div>
+
+      <div class="intel-grid">
+        <template x-for="cat in intelCategories" :key="cat.id">
+          <div class="intel-category">
+            <div class="intel-cat-header" @click="cat.open = !cat.open">
+              <div class="intel-cat-left">
+                <span class="intel-cat-icon" x-text="cat.icon"></span>
+                <div>
+                  <div class="intel-cat-title" x-text="cat.title"></div>
+                  <div class="intel-cat-sub" x-text="cat.questions.length + ' research questions'"></div>
+                </div>
+              </div>
+              <span class="intel-cat-chevron" :class="cat.open ? 'open' : ''">▾</span>
+            </div>
+            <div class="intel-questions" x-show="cat.open">
+              <template x-for="(q, qi) in cat.questions" :key="qi">
+                <div class="intel-q">
+                  <div class="intel-q-num" x-text="'Q' + (qi + 1)"></div>
+                  <div class="intel-q-text" x-text="q.question"></div>
+                  <div class="intel-answer" :class="q.answer ? 'has-data' : 'pending'" x-text="q.answer || 'Pending — daily intelligence system will answer this automatically once running.'"></div>
+                  <div class="intel-tags" x-show="q.data_key && getIntelData(q.data_key)">
+                    <template x-for="[label, val] in Object.entries(getIntelData(q.data_key) || {}).slice(0,6)" :key="label">
+                      <span class="intel-tag" x-text="label + ' · ' + val"></span>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- Topics -->
+        <div class="intel-category" x-show="topics.topic_suggestions?.length">
+          <div class="intel-cat-header" @click="topicsOpen = !topicsOpen">
+            <div class="intel-cat-left">
+              <span class="intel-cat-icon">💡</span>
+              <div>
+                <div class="intel-cat-title">Content Topic Signals</div>
+                <div class="intel-cat-sub">Generated from bio + notes keyword analysis</div>
+              </div>
+            </div>
+            <span class="intel-cat-chevron" :class="topicsOpen ? 'open' : ''">▾</span>
+          </div>
+          <div class="intel-questions" x-show="topicsOpen" style="padding:16px 20px">
+            <div class="topics-grid">
+              <template x-for="(topic, idx) in (topics.topic_suggestions || [])" :key="idx">
+                <div class="topic-card">
+                  <div class="topic-card-title" x-text="topic.title"></div>
+                  <div class="topic-card-angle" x-text="topic.angle"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .content -->
+</div><!-- end .app -->
+
+<!-- ══════════ LEAD DRAWER ══════════ -->
+<div class="drawer-backdrop" x-show="drawer.open" x-cloak @click.self="closeDrawer()">
+  <div class="drawer-panel">
+    <div class="drawer-top">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="drawer-avatar" x-text="initials(drawer.lead?.name || '')"></div>
+        <div>
+          <div class="drawer-name" x-text="drawer.lead?.name || ''"></div>
+          <div class="drawer-role" x-text="[drawer.lead?.title, drawer.lead?.company].filter(Boolean).join(' · ')"></div>
+        </div>
+      </div>
+      <button class="drawer-close" @click="closeDrawer()">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Badges -->
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="pill" :class="'pill-' + (drawer.lead?.status || 'new')" x-text="drawer.lead?.status || 'new'"></span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:100px;background:var(--green-dim);color:var(--green)" x-text="drawer.lead?.industry || 'Unknown'"></span>
+        <span style="font-size:11px;padding:3px 9px;border-radius:100px;background:var(--card2);color:var(--gray)" x-text="drawer.lead?.region || '—'"></span>
+        <span x-show="drawer.lead?.tier" style="font-size:11px;padding:3px 9px;border-radius:100px" :class="'tier-badge tier-' + drawer.lead?.tier" x-text="'Tier ' + drawer.lead?.tier"></span>
+      </div>
+
+      <!-- Social -->
+      <div>
+        <div class="drawer-section-label">Profiles</div>
+        <div class="social-btns">
+          <a x-show="drawer.lead?.linkedin_url" :href="drawer.lead?.linkedin_url" target="_blank" class="social-btn li">💼 LinkedIn ↗</a>
+          <a x-show="drawer.lead?.x_url" :href="drawer.lead?.x_url" target="_blank" class="social-btn xb">𝕏 Twitter ↗</a>
+          <span x-show="!drawer.lead?.linkedin_url && !drawer.lead?.x_url" style="font-size:12px;color:#444">No social links found</span>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div>
+        <div class="drawer-section-label">Update Status</div>
+        <div class="status-buttons">
+          <template x-for="s in ['new','priority','engaged','following','warm','converted','skipped']" :key="s">
+            <button class="status-btn" :class="drawer.lead?.status === s ? 'active-' + s : ''" @click="updateLeadStatus(drawer.lead?.name, s)" x-text="s"></button>
+          </template>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div>
+        <div class="drawer-section-label">Notes</div>
+        <textarea class="notes-area" x-model="drawer.notes" @blur="saveNotes()" rows="4" placeholder="Add notes about this lead…"></textarea>
+        <div class="notes-hint">Auto-saves on blur</div>
+      </div>
+
+      <!-- Bio -->
+      <div x-show="drawer.lead?.notes">
+        <div class="drawer-section-label">Discovery Notes</div>
+        <div class="bio-text" x-text="drawer.lead?.notes"></div>
+      </div>
+
+      <!-- Engagement history -->
+      <div>
+        <div class="drawer-section-label">Engagement History (<span x-text="drawer.lead?.engagements?.length || 0"></span>)</div>
+        <div class="eng-history" x-show="drawer.lead?.engagements?.length">
+          <template x-for="(eng, idx) in drawer.lead?.engagements" :key="idx">
+            <div class="eng-item">
+              <div class="eng-dot" :class="eng.platform === 'linkedin' ? 'li' : 'x'"></div>
+              <div style="flex:1;min-width:0">
+                <div class="eng-action" x-text="actionLabel(eng.action_type)"></div>
+                <div class="eng-copy" x-show="eng.copy_used" x-text="eng.copy_used"></div>
+                <div class="eng-date" x-text="eng.date"></div>
+              </div>
+              <span style="font-size:12px" :style="eng.executed ? 'color:var(--green)' : 'color:#FFB800'" x-text="eng.executed ? '✓' : '⏳'"></span>
+            </div>
+          </template>
+        </div>
+        <div class="eng-empty" x-show="!drawer.lead?.engagements?.length">No engagements yet</div>
+      </div>
+
+      <!-- Quick log -->
+      <div>
+        <div class="drawer-section-label">Log an Action</div>
+        <div class="quick-log">
+          <select class="log-select" x-model="quickLog.action_type">
+            <option value="linkedin_connect">LinkedIn Connect</option>
+            <option value="follow">Follow</option>
+            <option value="comment">Comment</option>
+            <option value="like">Like</option>
+            <option value="reply">Reply</option>
+            <option value="dm">DM</option>
+            <option value="note">Note</option>
+          </select>
+          <input class="log-input" x-model="quickLog.copy_used" placeholder="Copy used (optional)…">
+          <button class="btn-log" @click="logAction()">LOG ACTION</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LOG MODAL ══════════ -->
+<div class="modal-backdrop" x-show="showLogModal" x-cloak @click.self="showLogModal = false">
+  <div class="modal">
+    <div class="modal-title">Log New Action</div>
+    <input class="modal-input" x-model="newLog.lead_name" placeholder="Lead name…">
+    <select class="modal-input" x-model="newLog.platform" style="cursor:pointer;appearance:none">
+      <option value="linkedin">LinkedIn</option>
+      <option value="x">X / Twitter</option>
+    </select>
+    <select class="modal-input" x-model="newLog.action_type" style="cursor:pointer;appearance:none">
+      <option value="linkedin_connect">LinkedIn Connect</option>
+      <option value="follow">Follow</option>
+      <option value="comment">Comment</option>
+      <option value="like">Like</option>
+      <option value="reply">Reply</option>
+      <option value="dm">DM</option>
+      <option value="note">Note</option>
+    </select>
+    <textarea class="modal-input" x-model="newLog.copy_used" placeholder="Copy used (optional)…" rows="3" style="resize:none"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" @click="showLogModal = false">Cancel</button>
+      <button class="btn-submit" @click="submitNewLog()">LOG IT</button>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+
+<script>
+function app() {
+  return {
+    view: 'dashboard',
+    loading: false,
+    isVercel: false,
+
+    // Data
+    analytics: {},
+    leads: [],
+    leadsTotal: 0,
+    leadsPage: 1,
+    leadsPages: 1,
+    engagements: [],
+    topics: {},
+    intel: {},
+
+    // Filters
+    statusFilter: 'all',
+    industryFilter: 'all',
+    tierFilter: 'all',
+    leadsSearch: '',
+    leadsSort: 'status',
+    activityFilter: 'all',
+
+    // Computed
+    timelineRows: [],
+    industryBubbles: [],
+
+    // Drawer
+    drawer: { open: false, lead: null, notes: '' },
+    quickLog: { action_type: 'comment', copy_used: '' },
+    showLogModal: false,
+    newLog: { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' },
+    topicsOpen: true,
+
+    industryList: [
+      'DTC / Ecommerce','Marketing Agencies','Finance / Accounting / CPA Firms',
+      'Legal Firms','Healthcare Admin','Construction & Home Services','SaaS',
+      'Professional Services','AI Agencies / AI Consulting','Real Estate',
+      'Insurance Agencies','Licensing & Consumer Products',
+    ],
+
+    navItems: [
+      { id: 'dashboard', label: 'Dashboard', icon: '◻', badge: null },
+      { id: 'leads',     label: 'Leads',     icon: '◉', badge: 'total' },
+      { id: 'activity',  label: 'Activity',  icon: '⚡', badge: 'total_engagements' },
+      { id: 'intel',     label: 'Market Intel', icon: '📡', badge: null },
+    ],
+
+    intelCategories: [
+      {
+        id: 'industry', icon: '🏭', title: 'Industry Opportunity', open: true,
+        questions: [
+          { question: 'Which industries have the highest lead volume in our current database?', data_key: 'industry_opportunity.lead_volume_by_industry', answer: '' },
+          { question: 'Which industries are we prioritizing for active outreach?', data_key: 'industry_opportunity.priority_focus', answer: '' },
+          { question: 'How many Tier 1 ICP leads do we have?', answer: '' },
+          { question: 'How many leads are showing active hiring or scaling signals?', answer: '' },
+          { question: 'Which industries are underserved by staffing companies right now?', answer: null },
+          { question: 'Where are the biggest offshore opportunity gaps by industry?', answer: null },
+        ]
+      },
+      {
+        id: 'psychology', icon: '🧠', title: 'ICP Psychology', open: false,
+        questions: [
+          { question: 'What hiring pain points are mentioned in lead bios?', answer: '' },
+          { question: 'How many leads mention cost, overhead, or burn rate concerns?', answer: '' },
+          { question: 'How many leads talk about remote or distributed teams?', answer: '' },
+          { question: 'How many leads are mentioning AI, automation, or efficiency?', answer: '' },
+          { question: 'What does "winning" look like for our ICP?', answer: null },
+          { question: 'What failed hiring approaches have ICPs mentioned trying before?', answer: null },
+        ]
+      },
+      {
+        id: 'competitive', icon: '⚔️', title: 'Competitive Landscape', open: false,
+        questions: [
+          { question: 'What staffing messaging angles are competitors using?', answer: null },
+          { question: 'What messaging is overused and tired in the staffing space?', answer: null },
+          { question: 'Which industries are competitors ignoring?', answer: null },
+          { question: 'Where are staffing competitors winning deals?', answer: null },
+          { question: 'What gaps exist in competitor service models we can own?', answer: null },
+          { question: 'How is MORE. positioned vs. alternatives ICPs are considering?', answer: null },
+        ]
+      },
+      {
+        id: 'channel', icon: '📡', title: 'Channel & Attention Strategy', open: false,
+        questions: [
+          { question: 'Where is our ICP most active — LinkedIn, X, communities?', answer: null },
+          { question: 'What content formats get the most engagement from our ICP?', answer: null },
+          { question: 'What angles resonate most in ICP posts and comments?', answer: null },
+          { question: 'What content gets shared vs. just liked?', answer: null },
+          { question: 'Who are the trusted voices our ICP follows?', answer: null },
+          { question: 'What days and times is our ICP most active online?', answer: null },
+        ]
+      },
+    ],
+
+    async init() {
+      this.isVercel = !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')
+      await Promise.all([
+        this.loadAnalytics(),
+        this.loadLeads(1),
+        this.loadEngagements(),
+        this.loadTopics(),
+        this.loadIntel(),
+      ])
+    },
+
+    switchView(id) {
+      this.view = id
+      if (id === 'leads') this.applyFilters()
+      if (id === 'activity') this.loadEngagements()
+    },
+
+    applyFilters() {
+      this.loadLeads(1)
+    },
+
+    async loadAnalytics() {
+      const res = await fetch('/api/analytics')
+      this.analytics = await res.json()
+      this.$nextTick(() => this.buildTimeline())
+    },
+
+    async loadLeads(page = 1) {
+      this.leadsPage = page
+      const params = new URLSearchParams({
+        page, per_page: 50, sort: this.leadsSort,
+        ...(this.leadsSearch && { q: this.leadsSearch }),
+        ...(this.statusFilter !== 'all' && { status: this.statusFilter }),
+        ...(this.industryFilter !== 'all' && { industry: this.industryFilter }),
+        ...(this.tierFilter !== 'all' && { tier: this.tierFilter }),
+      })
+      const res = await fetch('/api/leads?' + params)
+      const data = await res.json()
+      this.leads = data.leads
+      this.leadsTotal = data.total
+      this.leadsPages = data.pages
+    },
+
+    async loadEngagements() {
+      const params = new URLSearchParams({
+        ...(this.activityFilter !== 'all' && { action_type: this.activityFilter }),
+      })
+      const res = await fetch('/api/engagements?' + params)
+      this.engagements = await res.json()
+    },
+
+    async loadTopics() {
+      const res = await fetch('/api/topics')
+      this.topics = await res.json()
+    },
+
+    async loadIntel() {
+      const res = await fetch('/api/intel')
+      this.intel = await res.json()
+      this.populateIntelAnswers()
+      this.buildIndustryBubbles()
+    },
+
+    buildTimeline() {
+      const byDate = this.analytics.engagements_by_date || {}
+      const byType = this.analytics.engagements_by_type || {}
+      const leadsByDate = this.analytics.leads_by_date || {}
+      const recent = this.analytics.recent_activity || []
+
+      // Build last 7 unique dates across both datasets
+      const allDates = new Set([
+        ...Object.keys(byDate),
+        ...Object.keys(leadsByDate),
+      ])
+      const dates = [...allDates].sort().reverse().slice(0, 7)
+
+      const maxVal = Math.max(...dates.map(d => (byDate[d] || 0) + (leadsByDate[d] || 0)), 1)
+
+      this.timelineRows = dates.map((d, i) => {
+        const engCount = byDate[d] || 0
+        const leadCount = leadsByDate[d] || 0
+        const total = engCount || leadCount
+        const isEng = engCount > 0
+        const avatarSet = recent.filter(r => r.date === d).slice(0, 4).map(r => this.initials(r.lead_name || ''))
+        return {
+          date: d.slice(5), // MM-DD
+          count: total,
+          pct: Math.max(8, Math.round(total / maxVal * 80)),
+          color: isEng ? 'orange' : 'green',
+          avatars: avatarSet,
+        }
+      })
+    },
+
+    buildIndustryBubbles() {
+      const ind = (this.intel.industry_opportunity?.lead_volume_by_industry) || {}
+      const priority = (this.intel.industry_opportunity?.priority_focus) || {}
+      const UNIT = 20
+
+      const TIER_MAP = {
+        'DTC / Ecommerce': 1, 'Marketing Agencies': 1,
+        'Finance / Accounting / CPA Firms': 1, 'Professional Services': 1,
+        'Healthcare Admin': 1, 'Licensing & Consumer Products': 1,
+        'Construction & Home Services': 2, 'SaaS': 2, 'Cannabis': 2,
+        'Legal Firms': 2, 'Real Estate': 2, 'Insurance Agencies': 2,
+      }
+
+      this.industryBubbles = Object.entries(ind)
+        .sort((a,b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([label, count]) => {
+          const tier = TIER_MAP[label] || 3
+          const priCount = priority[label] || 0
+          const dots = []
+          let remaining = count
+          while (remaining > 0) {
+            const n = Math.min(remaining, UNIT)
+            const isPriority = dots.length * UNIT < priCount
+            dots.push({
+              n: n === UNIT ? '' : n,
+              cls: isPriority ? (tier === 1 ? 'green' : 'orange') : 'gray'
+            })
+            remaining -= n
+          }
+          return { label, total: count, dots: dots.slice(0, 12) }
+        })
+    },
+
+    populateIntelAnswers() {
+      const io = this.intel.industry_opportunity || {}
+      const py = this.intel.icp_psychology || {}
+
+      const iCat = this.intelCategories[0].questions
+      iCat[0].answer = io.lead_volume_by_industry
+        ? 'Top industries: ' + Object.entries(io.lead_volume_by_industry).slice(0,4).map(([k,v]) => k.split(' / ')[0] + ' (' + v + ')').join(' · ')
+        : null
+      iCat[1].answer = io.priority_focus
+        ? 'Priority focus: ' + Object.entries(io.priority_focus).slice(0,3).map(([k,v]) => k.split(' / ')[0] + ' (' + v + ')').join(' · ')
+        : null
+      iCat[2].answer = io.tier1_count ? io.tier1_count + ' Tier 1 ICP leads in the database (DTC, Agencies, Finance, Healthcare, Professional Services)' : null
+      iCat[3].answer = (io.hiring_signal_count || 0) + ' leads mention hiring or team-building · ' + (io.scaling_signal_count || 0) + ' mention scaling or growth in their bio'
+
+      const pCat = this.intelCategories[1].questions
+      pCat[0].answer = py.hiring_pain_mentions !== undefined
+        ? py.hiring_pain_mentions + ' leads mention hiring struggles in their bio (e.g. "hard to find", "bad hire", "turnover")'
+        : null
+      pCat[1].answer = py.cost_concern_mentions !== undefined
+        ? py.cost_concern_mentions + ' leads mention cost, overhead, or burn rate — strong signal for offshore-as-solution positioning'
+        : null
+      pCat[2].answer = py.remote_mentions !== undefined
+        ? py.remote_mentions + ' leads mention remote, offshore, or distributed teams in their bio'
+        : null
+      pCat[3].answer = py.ai_transition_mentions !== undefined
+        ? py.ai_transition_mentions + ' leads mention AI or automation — indicates team strategy thinking is underway'
+        : null
+    },
+
+    getIntelData(key) {
+      if (!key) return null
+      let obj = this.intel
+      for (const p of key.split('.')) {
+        if (!obj || typeof obj !== 'object') return null
+        obj = obj[p]
+      }
+      if (!obj || typeof obj !== 'object') return null
+      return Object.fromEntries(Object.entries(obj).slice(0,6))
+    },
+
+    async refreshAll() {
+      this.loading = true
+      await Promise.all([this.loadAnalytics(), this.loadLeads(this.leadsPage), this.loadEngagements(), this.loadIntel()])
+      this.loading = false
+    },
+
+    async openLead(name) {
+      const res = await fetch('/api/leads/' + encodeURIComponent(name))
+      if (!res.ok) return
+      const lead = await res.json()
+      this.drawer.lead = lead
+      this.drawer.notes = lead.notes || ''
+      this.drawer.open = true
+      this.quickLog = { action_type: 'comment', copy_used: '' }
+    },
+
+    closeDrawer() {
+      this.drawer.open = false
+      setTimeout(() => { this.drawer.lead = null }, 250)
+    },
+
+    async updateLeadStatus(name, status) {
+      await fetch('/api/leads/' + encodeURIComponent(name), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, last_touch: new Date().toISOString().slice(0,10) }),
+      })
+      if (this.drawer.lead) this.drawer.lead.status = status
+      const lead = this.leads.find(l => l.name === name)
+      if (lead) lead.status = status
+      this.loadAnalytics()
+    },
+
+    async saveNotes() {
+      if (!this.drawer.lead || this.isVercel) return
+      await fetch('/api/leads/' + encodeURIComponent(this.drawer.lead.name), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: this.drawer.notes }),
+      })
+    },
+
+    async logAction() {
+      if (!this.drawer.lead || this.isVercel) return
+      await fetch('/api/engagements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lead_name: this.drawer.lead.name,
+          platform: 'linkedin',
+          action_type: this.quickLog.action_type,
+          copy_used: this.quickLog.copy_used,
+          executed: true,
+          date: new Date().toISOString().slice(0,10),
+          status: 'completed',
+        }),
+      })
+      await this.openLead(this.drawer.lead.name)
+      this.loadAnalytics()
+      this.quickLog.copy_used = ''
+    },
+
+    async submitNewLog() {
+      if (!this.newLog.lead_name || this.isVercel) return
+      await fetch('/api/engagements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...this.newLog, executed: true, date: new Date().toISOString().slice(0,10) }),
+      })
+      this.showLogModal = false
+      this.newLog = { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' }
+      this.loadEngagements()
+      this.loadAnalytics()
+    },
+
+    actionLabel(type) {
+      return ({ linkedin_connect:'LinkedIn Connect', follow:'Followed', comment:'Commented', like:'Liked post', reply:'Replied', dm:'Sent DM', note:'Added note' })[type] || type
+    },
+
+    initials(name) {
+      return (name || '?').split(' ').filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join('')
+    },
+  }
+}
+</script>
+</body>
+</html>

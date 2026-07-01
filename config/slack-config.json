@@ -1,0 +1,15 @@
+{
+  "_comment": "Fill in your Slack workspace config. Channel ID is found in Slack: right-click channel > View channel details > scroll to bottom.",
+  "lead_gen_channel_id": "C0BBW5W5E7M",
+  "keizzer_user_id": "U07THAX9EF2",
+  "bot_name": "More Lead Gen",
+  "message_settings": {
+    "max_actions_per_run": 20,
+    "include_post_snippet_chars": 200,
+    "send_summary_after_alerts": true
+  },
+  "report_channels": {
+    "weekly": "C0BBW5W5E7M",
+    "monthly": "C0BBW5W5E7M"
+  }
+}
