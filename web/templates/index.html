@@ -91,8 +91,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter'
 
 /* CONTENT */
 .content { flex: 1; overflow: hidden; }
-.view { display: none; height: 100%; overflow-y: auto; padding: 20px 24px; }
-.view.active { display: block; }
+.view { height: 100%; overflow-y: auto; padding: 20px 24px; }
 
 /* CARDS */
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
@@ -449,8 +448,8 @@ td { padding: 12px 16px; vertical-align: middle; }
       <span>Batch:</span>
       <select x-model="batchFilter" @change="loadLeads(1)" style="color:inherit;padding-left:4px">
         <option value="all">All</option>
-        <template x-for="b in batches" :key="b.id">
-          <option :value="b.id" x-text="b.date + ' (' + b.count + ')'"></option>
+        <template x-for="b in batches" :key="b.date">
+          <option :value="b.date" x-text="b.date + ' (' + b.count + ')'"></option>
         </template>
       </select>
     </div>
@@ -475,7 +474,7 @@ td { padding: 12px 16px; vertical-align: middle; }
   <div class="content">
 
     <!-- ══════════ DASHBOARD ══════════ -->
-    <div class="view" :class="view === 'dashboard' ? 'active' : ''">
+    <div class="view" x-show="view === 'dashboard'">
       <div class="dash-grid">
 
         <div class="metric-card">
@@ -597,7 +596,7 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
 
     <!-- ══════════ LEADS ══════════ -->
-    <div class="view" :class="view === 'leads' ? 'active' : ''" style="height:100%;display:flex;flex-direction:column;gap:12px;padding:20px 24px">
+    <div class="view" x-show="view === 'leads'" style="display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div>
           <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Leads</div>
@@ -660,7 +659,7 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
 
     <!-- ══════════ ACTIVITY ══════════ -->
-    <div class="view" :class="view === 'activity' ? 'active' : ''">
+    <div class="view" x-show="view === 'activity'">
       <div class="activity-header" style="margin-bottom:16px">
         <div>
           <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Activity</div>
@@ -709,7 +708,7 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
 
     <!-- ══════════ ANALYTICS ══════════ -->
-    <div class="view" :class="view === 'analytics' ? 'active' : ''">
+    <div class="view" x-show="view === 'analytics'">
       <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:16px">Analytics</div>
 
       <!-- Row 1: KPI cards -->
@@ -789,7 +788,7 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
 
     <!-- ══════════ GOALS ══════════ -->
-    <div class="view" :class="view === 'goals' ? 'active' : ''">
+    <div class="view" x-show="view === 'goals'">
       <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:16px">Goals</div>
 
       <div class="goals-grid">
@@ -887,7 +886,7 @@ td { padding: 12px 16px; vertical-align: middle; }
     </div>
 
     <!-- ══════════ INTEL ══════════ -->
-    <div class="view" :class="view === 'intel' ? 'active' : ''">
+    <div class="view" x-show="view === 'intel'">
       <div style="margin-bottom:16px">
         <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Market Intelligence</div>
         <div style="font-size:12px;color:var(--gray);margin-top:2px">Answers derived from current lead data. Daily intelligence system populates this automatically.</div>
