@@ -440,6 +440,42 @@ def get_analytics_detailed():
     })
 
 
+@app.route('/api/my-activity')
+def get_my_activity():
+    analytics_dir = DATA_DIR / 'analytics'
+    all_posts = []
+    summary_totals = {
+        'li_posts': 0, 'x_posts': 0,
+        'li_likes': 0, 'li_comments': 0, 'li_reposts': 0, 'li_views': 0,
+        'x_likes': 0, 'x_views': 0, 'x_replies': 0, 'x_reposts': 0,
+    }
+    if analytics_dir.exists():
+        for f in sorted(analytics_dir.glob('*.json'), reverse=True):
+            try:
+                with open(f) as fh:
+                    data = json.load(fh)
+                for post in data.get('linkedin', []):
+                    post['_platform'] = 'linkedin'
+                    all_posts.append(post)
+                    summary_totals['li_posts'] += 1
+                    summary_totals['li_likes']    += post.get('likes', 0) or 0
+                    summary_totals['li_comments'] += post.get('replies', 0) or 0
+                    summary_totals['li_reposts']  += post.get('retweets', 0) or 0
+                    summary_totals['li_views']    += post.get('views', 0) or 0
+                for post in data.get('x', []):
+                    post['_platform'] = 'x'
+                    all_posts.append(post)
+                    summary_totals['x_posts']   += 1
+                    summary_totals['x_likes']   += post.get('likes', 0) or 0
+                    summary_totals['x_views']   += post.get('views', 0) or 0
+                    summary_totals['x_replies'] += post.get('replies', 0) or 0
+                    summary_totals['x_reposts'] += post.get('retweets', 0) or 0
+            except Exception:
+                pass
+    all_posts.sort(key=lambda p: p.get('date', ''), reverse=True)
+    return jsonify({'posts': all_posts, 'totals': summary_totals})
+
+
 @app.route('/api/goals', methods=['GET'])
 def get_goals():
     return jsonify(load_goals())

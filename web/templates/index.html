@@ -660,50 +660,68 @@ td { padding: 12px 16px; vertical-align: middle; }
 
     <!-- ══════════ ACTIVITY ══════════ -->
     <div class="view" x-show="view === 'activity'">
+      <!-- Header -->
       <div class="activity-header" style="margin-bottom:16px">
         <div>
-          <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Activity</div>
-          <div style="font-size:12px;color:var(--gray);margin-top:2px" x-text="engagements.length + ' total actions logged'"></div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">My Activity</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px">Your posts and content performance on LinkedIn &amp; X</div>
         </div>
-        <button class="btn-add" @click="showLogModal = true">+ Log Action</button>
+        <button class="refresh-btn" @click="loadMyActivity()">↻ Refresh</button>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:16px">
-        <select class="filter-select" x-model="activityFilter" @change="loadEngagements()">
-          <option value="all">All Actions</option>
-          <option value="linkedin_connect">LinkedIn Connect</option>
-          <option value="follow">Follow</option>
-          <option value="comment">Comment</option>
-          <option value="like">Like</option>
-          <option value="reply">Reply</option>
-          <option value="dm">DM</option>
-          <option value="note">Note</option>
-        </select>
+      <!-- KPI row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">
+        <div class="metric-card" style="padding:16px">
+          <div class="metric-label">LinkedIn Posts</div>
+          <div class="metric-value green" x-text="myActivity.totals?.li_posts ?? '—'"></div>
+        </div>
+        <div class="metric-card" style="padding:16px">
+          <div class="metric-label">LinkedIn Likes</div>
+          <div class="metric-value" x-text="myActivity.totals?.li_likes ?? '—'"></div>
+        </div>
+        <div class="metric-card" style="padding:16px">
+          <div class="metric-label">LinkedIn Comments</div>
+          <div class="metric-value" x-text="myActivity.totals?.li_comments ?? '—'"></div>
+        </div>
+        <div class="metric-card" style="padding:16px">
+          <div class="metric-label">X Posts</div>
+          <div class="metric-value orange" x-text="myActivity.totals?.x_posts ?? '—'"></div>
+        </div>
       </div>
 
-      <div class="activity-list">
-        <template x-for="(eng, idx) in engagements" :key="idx">
-          <div class="activity-item">
-            <div class="activity-icon" :class="eng.platform === 'linkedin' ? 'li' : 'x'">
-              <span x-text="eng.platform === 'linkedin' ? '💼' : '𝕏'"></span>
+      <!-- Platform tabs -->
+      <div class="pill-toggle" style="margin-bottom:16px;display:inline-flex">
+        <button class="pill-toggle-btn" :class="activityPlatform === 'all' ? 'active' : ''" @click="activityPlatform = 'all'">All</button>
+        <button class="pill-toggle-btn" :class="activityPlatform === 'linkedin' ? 'active' : ''" @click="activityPlatform = 'linkedin'">LinkedIn</button>
+        <button class="pill-toggle-btn" :class="activityPlatform === 'x' ? 'active' : ''" @click="activityPlatform = 'x'">X</button>
+      </div>
+
+      <!-- Post feed -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <template x-for="(post, idx) in myActivityFiltered" :key="idx">
+          <div class="metric-card" style="padding:16px;display:flex;gap:16px;align-items:flex-start">
+            <!-- Platform badge -->
+            <div style="width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px"
+                 :style="post._platform === 'linkedin' ? 'background:rgba(10,102,194,0.15);border:1px solid rgba(10,102,194,0.3)' : 'background:var(--card2);border:1px solid var(--border)'">
+              <span x-text="post._platform === 'linkedin' ? '💼' : '𝕏'"></span>
             </div>
-            <div class="activity-body">
-              <div class="activity-action">
-                <span x-text="actionLabel(eng.action_type)"></span>
-                <span style="color:var(--gray)"> · </span>
-                <span class="activity-lead" x-text="eng.lead_name" @click="openLead(eng.lead_name)"></span>
-              </div>
-              <div class="activity-copy" x-show="eng.copy_used" x-text="'&quot;' + eng.copy_used + '&quot;'"></div>
-              <div class="activity-meta">
-                <span x-text="eng.date"></span>
-                <a x-show="eng.post_url" :href="eng.post_url" target="_blank" style="color:var(--green);font-size:11px">View post ↗</a>
-                <span x-show="eng.lead_response" style="color:var(--green)" x-text="'💬 ' + eng.lead_response"></span>
+            <!-- Content -->
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;color:var(--white);line-height:1.5;margin-bottom:8px" x-text="post.content_preview"></div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+                <span style="font-size:11px;color:var(--gray)" x-text="post.date"></span>
+                <span x-show="post.views > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--white);font-weight:700" x-text="post.views"></span> views</span>
+                <span x-show="post.likes > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--green);font-weight:700" x-text="post.likes"></span> likes</span>
+                <span x-show="post.replies > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--white);font-weight:700" x-text="post.replies"></span> comments</span>
+                <span x-show="post.retweets > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--white);font-weight:700" x-text="post.retweets"></span> reposts</span>
+                <a x-show="post.url" :href="post.url" target="_blank" style="font-size:11px;color:var(--green);text-decoration:none;margin-left:auto">View post ↗</a>
               </div>
             </div>
-            <span class="activity-status" :class="eng.executed ? 'status-done' : 'status-pending'" x-text="eng.executed ? 'Done' : 'Pending'"></span>
           </div>
         </template>
-        <div x-show="engagements.length === 0" style="text-align:center;color:#444;padding:60px 20px;font-size:13px">No engagements logged. Start reaching out to your priority leads!</div>
+        <div x-show="myActivityFiltered.length === 0" style="text-align:center;color:#444;padding:60px 20px;font-size:13px">
+          No posts found. Run the Analytics agent to pull your latest LinkedIn &amp; X content.
+        </div>
       </div>
     </div>
 
@@ -1147,6 +1165,8 @@ function app() {
     leadsPage: 1,
     leadsPages: 1,
     engagements: [],
+    myActivity: { posts: [], totals: {} },
+    activityPlatform: 'all',
     topics: {},
     intel: {},
     goals: {},
@@ -1196,7 +1216,7 @@ function app() {
     navItems: [
       { id: 'dashboard',  label: 'Dashboard',     icon: '◻',  badge: null },
       { id: 'leads',      label: 'Leads',          icon: '◉',  badge: 'total' },
-      { id: 'activity',   label: 'Activity',       icon: '⚡', badge: 'total_engagements' },
+      { id: 'activity',   label: 'Activity',       icon: '⚡', badge: null },
       { id: 'analytics',  label: 'Analytics',      icon: '📈', badge: null },
       { id: 'goals',      label: 'Goals',          icon: '🎯', badge: null },
       { id: 'intel',      label: 'Market Intel',   icon: '📡', badge: null },
@@ -1292,6 +1312,7 @@ function app() {
         this.loadAnalytics(),
         this.loadLeads(1),
         this.loadEngagements(),
+        this.loadMyActivity(),
         this.loadTopics(),
         this.loadIntel(),
         this.loadBatches(),
@@ -1312,7 +1333,7 @@ function app() {
     switchView(id) {
       this.view = id
       if (id === 'leads') this.applyFilters()
-      if (id === 'activity') this.loadEngagements()
+      if (id === 'activity') this.loadMyActivity()
       if (id === 'analytics') {
         this.loadAnalyticsDetailed()
       }
@@ -1491,6 +1512,18 @@ function app() {
         const res = await fetch('/api/engagements?' + params)
         this.engagements = await res.json()
       } catch(e) { this.engagements = [] }
+    },
+
+    async loadMyActivity() {
+      try {
+        const res = await fetch('/api/my-activity')
+        this.myActivity = await res.json()
+      } catch(e) { this.myActivity = { posts: [], totals: {} } }
+    },
+
+    get myActivityFiltered() {
+      if (this.activityPlatform === 'all') return this.myActivity.posts || []
+      return (this.myActivity.posts || []).filter(p => p._platform === this.activityPlatform)
     },
 
     async loadTopics() {
