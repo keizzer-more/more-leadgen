@@ -455,6 +455,20 @@ def get_analytics_detailed():
     })
 
 
+@app.route('/api/leads/search')
+def search_leads():
+    q = request.args.get('q', '').lower().strip()
+    if not q:
+        return jsonify([])
+    leads = load_leads()
+    results = [
+        {'name': l.get('name', ''), 'company': l.get('company', ''), 'title': l.get('title', '')}
+        for l in leads
+        if q in (l.get('name', '') or '').lower() or q in (l.get('company', '') or '').lower()
+    ]
+    return jsonify(results[:10])
+
+
 @app.route('/api/my-activity', methods=['GET'])
 def get_my_activity():
     analytics_dir = DATA_DIR / 'analytics'
