@@ -276,6 +276,27 @@ td { padding: 12px 16px; vertical-align: middle; }
 .topic-card { background: var(--card2); border-radius: 12px; padding: 14px; }
 .topic-card-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
 .topic-card-angle { font-size: 12px; color: var(--gray); line-height: 1.5; }
+.social-topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.social-topic-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; }
+.social-card-chips { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.archetype-chip, .platform-chip { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; }
+.archetype-pain_mirror { background: rgba(230,138,46,0.12); color: #e68a2e; border: 1px solid rgba(230,138,46,0.22); }
+.archetype-insight { background: rgba(43,182,160,0.12); color: #2bb6a0; border: 1px solid rgba(43,182,160,0.22); }
+.archetype-seed { background: rgba(139,165,245,0.12); color: #8ba5f5; border: 1px solid rgba(139,165,245,0.22); }
+.platform-linkedin { background: rgba(10,102,194,0.12); color: #5b9bd5; border: 1px solid rgba(10,102,194,0.22); }
+.platform-x { background: rgba(255,255,255,0.06); color: #9aadba; border: 1px solid rgba(255,255,255,0.1); }
+.social-topic-title { font-size: 15px; font-weight: 800; line-height: 1.35; margin-bottom: 14px; color: var(--white); }
+.social-hook-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); margin-bottom: 6px; }
+.social-hook-box { background: var(--card2); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 6px; padding: 12px 14px; font-size: 13px; line-height: 1.65; color: var(--white); opacity: 0.9; margin-bottom: 14px; }
+.social-detail-label { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray); margin-bottom: 4px; }
+.social-detail-text { font-size: 12px; line-height: 1.6; color: var(--gray); margin-bottom: 12px; }
+.social-detail-text.seed-text { color: rgba(43,182,160,0.8); }
+.social-pain-tag { font-size: 10px; padding: 3px 8px; border-radius: 12px; background: var(--gray-dim); color: var(--gray); border: 1px solid var(--border); }
+.social-card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); margin-top: 16px; }
+.social-btn-copy { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--gray); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.social-btn-copy:hover { background: var(--card2); color: var(--white); }
+.social-btn-use { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid rgba(43,182,160,0.3); background: var(--green-dim); color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.social-btn-use:hover { background: var(--green-mid); }
 
 /* DRAWER */
 .drawer-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(5,15,25,0.8); backdrop-filter: blur(4px); display: flex; justify-content: flex-end; }
@@ -987,6 +1008,75 @@ td { padding: 12px 16px; vertical-align: middle; }
       </div>
     </div>
 
+    <!-- ══════════ SOCIAL / CONTENT ══════════ -->
+    <div class="view" x-show="view === 'social'">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+        <div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Content Ideas</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:4px" x-show="socialContext.top_industries?.length">
+            Based on your top ICP: <span style="color:var(--white)" x-text="(socialContext.top_industries || []).join(' · ')"></span>
+          </div>
+          <div style="font-size:12px;color:var(--gray);margin-top:2px">3 topic ideas tailored to your leads — rotates daily</div>
+        </div>
+        <button class="btn-submit" style="flex-shrink:0;padding:9px 18px;border-radius:8px" @click="refreshSocialTopics()" :disabled="socialLoading">
+          <span x-show="!socialLoading">↻ Refresh Ideas</span>
+          <span x-show="socialLoading">Loading…</span>
+        </button>
+      </div>
+
+      <!-- Archetype legend -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+        <span style="font-size:11px;color:var(--gray)">Topic archetypes:</span>
+        <span class="archetype-chip archetype-pain_mirror">Pain Mirror</span>
+        <span class="archetype-chip archetype-insight">Insight</span>
+        <span class="archetype-chip archetype-seed">Seed</span>
+        <span style="font-size:11px;color:var(--gray);margin-left:4px">— speak to pain · share expertise · plant curiosity</span>
+      </div>
+
+      <!-- Cards -->
+      <div class="social-topics-grid" x-show="socialTopics.length > 0">
+        <template x-for="topic in socialTopics" :key="topic.id">
+          <div class="social-topic-card">
+            <div class="social-card-chips">
+              <span class="archetype-chip" :class="'archetype-' + topic.archetype" x-text="topic.archetype_label"></span>
+              <span class="platform-chip" :class="'platform-' + topic.platform" x-text="topic.platform_label"></span>
+            </div>
+
+            <div class="social-topic-title" x-text="topic.title"></div>
+
+            <div class="social-hook-label">Opening hook</div>
+            <div class="social-hook-box" x-text="topic.hook"></div>
+
+            <div class="social-detail-label">The angle</div>
+            <div class="social-detail-text" x-text="topic.angle"></div>
+
+            <div class="social-detail-label" style="color:rgba(43,182,160,0.7)">Seeds MORE. because</div>
+            <div class="social-detail-text seed-text" x-text="topic.seed"></div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px" x-show="topic.pain_tags?.length">
+              <template x-for="tag in (topic.pain_tags || [])" :key="tag">
+                <span class="social-pain-tag" x-text="tag"></span>
+              </template>
+            </div>
+
+            <div class="social-card-actions">
+              <button class="social-btn-copy" @click="copyHook(topic)" x-text="copiedId === topic.id ? '✓ Copied!' : 'Copy Hook'"></button>
+              <button class="social-btn-use" @click="useThisTopic(topic)">Use This →</button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Loading -->
+      <div x-show="socialLoading && socialTopics.length === 0" style="text-align:center;padding:64px;color:var(--gray);font-size:14px">
+        Loading topic ideas…
+      </div>
+      <!-- Empty -->
+      <div x-show="!socialLoading && socialTopics.length === 0" style="text-align:center;padding:64px;color:var(--gray);font-size:14px">
+        No topics loaded. Click Refresh Ideas to generate.
+      </div>
+    </div>
+
   </div><!-- end .content -->
 
 <!-- ══════════ LEAD DRAWER ══════════ -->
@@ -1327,6 +1417,13 @@ function app() {
 
     topicsOpen: true,
 
+    // Social Content page
+    socialTopics: [],
+    socialContext: {},
+    socialLoading: false,
+    socialRefreshCount: 0,
+    copiedId: null,
+
     // Charts registry
     charts: {},
 
@@ -1344,6 +1441,7 @@ function app() {
       { id: 'analytics',  label: 'Analytics',      icon: '📈', badge: null },
       { id: 'goals',      label: 'Goals',          icon: '🎯', badge: null },
       { id: 'intel',      label: 'Market Intel',   icon: '📡', badge: null },
+      { id: 'social',     label: 'Content',        icon: '✍️', badge: null },
     ],
 
     dailyChecklistItems: [
@@ -1462,6 +1560,7 @@ function app() {
         this.loadAnalyticsDetailed()
       }
       if (id === 'goals') this.loadGoals()
+      if (id === 'social') this.loadSocialTopics()
     },
 
     applyFilters() {
@@ -1960,6 +2059,41 @@ function app() {
         await this.loadLeads(1)
         await this.loadAnalytics()
       } catch(e) { this.addLeadError = 'Error saving lead.' }
+    },
+
+    async loadSocialTopics() {
+      this.socialLoading = true
+      try {
+        const res = await fetch('/api/social/topics?refresh=' + this.socialRefreshCount)
+        const data = await res.json()
+        this.socialTopics = data.topics || []
+        this.socialContext = data.context || {}
+      } catch(e) {
+        this.socialTopics = []
+      }
+      this.socialLoading = false
+    },
+
+    refreshSocialTopics() {
+      this.socialRefreshCount++
+      this.loadSocialTopics()
+    },
+
+    copyHook(topic) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(topic.hook).catch(() => {})
+      }
+      this.copiedId = topic.id
+      setTimeout(() => { if (this.copiedId === topic.id) this.copiedId = null }, 2000)
+    },
+
+    useThisTopic(topic) {
+      this.newPost = Object.assign({}, this.newPost, {
+        platform: topic.platform,
+        type: 'post',
+        content_preview: topic.hook,
+      })
+      this.showAddPostModal = true
     },
 
     actionLabel(type) {

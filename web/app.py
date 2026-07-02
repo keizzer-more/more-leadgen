@@ -699,6 +699,158 @@ def get_intel():
     })
 
 
+SOCIAL_TOPIC_BANK = [
+    # ── PAIN MIRROR ──────────────────────────────────────────────────────
+    {
+        "id": "pm1", "archetype": "pain_mirror", "archetype_label": "Pain Mirror",
+        "title": "The Interview Loop Nobody Ends",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "I've watched founders run 6-round interview processes for roles they needed filled 3 months ago. Not because they're indecisive. Because every round reveals a new concern nobody named upfront. The real problem isn't the candidate — it's the absence of a defined bar.",
+        "angle": "Normalize the shared frustration of endless hiring loops without making founders feel blamed.",
+        "seed": "A defined hiring bar = a system. That's what a managed staffing model provides before the first interview happens.",
+        "industries": ["all"], "pain_tags": ["hiring struggles"],
+    },
+    {
+        "id": "pm2", "archetype": "pain_mirror", "archetype_label": "Pain Mirror",
+        "title": "Urgent Hires Are Almost Always Wrong Hires",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "The ops hire made under pressure — because someone quit, or the team is drowning — is almost never the right ops hire. Urgency kills discernment. The candidate who 'seems fine' in a 45-minute call under pressure is rarely fine at month three.",
+        "angle": "This is a felt truth for anyone who's made a reactive hire. Naming it positions you as someone who's been in the trenches.",
+        "seed": "The fix is a pre-built talent bench, not faster interviewing. Sets up the idea of proactive pipeline before the pressure hits.",
+        "industries": ["all"], "pain_tags": ["hiring struggles", "overhead costs"],
+    },
+    {
+        "id": "pm3", "archetype": "pain_mirror", "archetype_label": "Pain Mirror",
+        "title": "Every Growing Company Breaks at the Same Place",
+        "platform": "x", "platform_label": "X", "content_type": "post",
+        "hook": "Every company breaks at the same place: ~15-40 employees. Revenue is up. Chaos is up faster. And the founder is doing three jobs they hired other people to do. It's not a people problem. It's a structure problem.",
+        "angle": "Name the exact stage your ICP is in. When someone reads this and thinks 'that's us right now' — you've earned attention.",
+        "seed": "Structure = ops layer. Plants the idea that a dedicated ops hire is the lever, not just working harder.",
+        "industries": ["all"], "pain_tags": ["team scaling", "overhead costs"],
+    },
+    {
+        "id": "pm4", "archetype": "pain_mirror", "archetype_label": "Pain Mirror",
+        "title": "The 'Culture Fit' Filter That Keeps the Best Candidates Out",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "I've heard 'they just didn't feel like a culture fit' knock out technically excellent candidates more times than I can count. Sometimes that instinct is right. More often, 'culture fit' is a placeholder for 'I don't know what I actually need.' Specificity beats vibes.",
+        "angle": "Challenges a rarely-examined hiring shortcut. Shows intellectual honesty about founder blind spots without being preachy.",
+        "seed": "Specificity about what you need = a defined role profile — step one of how MORE. approaches every search.",
+        "industries": ["all"], "pain_tags": ["hiring struggles"],
+    },
+    # ── INSIGHT ──────────────────────────────────────────────────────────
+    {
+        "id": "ins1", "archetype": "insight", "archetype_label": "Insight",
+        "title": "The Real Cost of Keeping a Role Open",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "Most founders benchmark their hiring cost against the salary. The actual cost is usually 2-3x that: productivity drag on whoever's covering the gap, compounding decisions being deferred, and the hidden tax on every meeting that should be delegated. A 6-week open role isn't free — it's very expensive and invisible.",
+        "angle": "Data-backed financial reframe. Shifts the 'hiring is expensive' objection to 'NOT hiring costs more.'",
+        "seed": "Speed-to-hire becomes a financial priority. Makes a managed pipeline (faster closes) look like an ROI play.",
+        "industries": ["all"], "pain_tags": ["overhead costs", "hiring struggles"],
+    },
+    {
+        "id": "ins2", "archetype": "insight", "archetype_label": "Insight",
+        "title": "Operators and Managers Are Different Hires. Make Them in the Right Order.",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "Early-stage companies don't have an ops problem. They have a 'confusing an operator with a manager' problem. Operators run systems. Managers run people. Hire the operator first. Build the system. Then hire the manager to run the team within it. Flip the order and you hire a manager before there's anything to manage.",
+        "angle": "A non-obvious distinction that makes founders rethink which hire they actually need next.",
+        "seed": "MORE. places both operator and manager talent — but it starts with a diagnostic conversation about what you actually need.",
+        "industries": ["DTC / Ecommerce", "Marketing Agencies", "SaaS", "Professional Services"], "pain_tags": ["hiring struggles", "team scaling"],
+    },
+    {
+        "id": "ins3", "archetype": "insight", "archetype_label": "Insight",
+        "title": "Remote Teams Don't Fail From Distance",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "Remote teams don't fail because of time zones. They fail because nobody defined who owns what. I've watched 4-person remote teams outperform 30-person in-office teams — not because they're smarter, but because accountability was specific and visible. Distance doesn't create ambiguity. It amplifies the ambiguity that already exists.",
+        "angle": "Reframes the most common objection to remote hiring. Shows you understand the real variable (ownership clarity, not location).",
+        "seed": "A managed remote hire with clear role definition from day one is the product. 'We don't just find them, we set them up to succeed.'",
+        "industries": ["all"], "pain_tags": ["remote ops", "hiring struggles"],
+    },
+    {
+        "id": "ins4", "archetype": "insight", "archetype_label": "Insight",
+        "title": "Why Your Best People Are Always 'Slammed'",
+        "platform": "x", "platform_label": "X", "content_type": "post",
+        "hook": "If your best people are always overwhelmed, it's almost never a workload problem. It's a delegation problem. Specifically: the roles below them don't exist yet, or they exist but the person in them doesn't have real authority. Great people stay slammed when hiring catches up to revenue but not to accountability.",
+        "angle": "Pins a real felt experience to a structural cause. Makes leaders who care about their teams want to share this.",
+        "seed": "The fix is building the accountability layer — which means hiring the right ops talent at the right level.",
+        "industries": ["all"], "pain_tags": ["team scaling", "hiring struggles"],
+    },
+    # ── SEED ─────────────────────────────────────────────────────────────
+    {
+        "id": "seed1", "archetype": "seed", "archetype_label": "Seed",
+        "title": "What If Hiring Was Just… Boring?",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "What if the goal wasn't to find a unicorn hire? What if the goal was to make hiring boring — predictable, repeatable, low-drama. The companies that scale well treat hiring like a supply chain problem. Not a talent hunt. There's a systems version of every role you're trying to fill. You just have to define it before you post.",
+        "angle": "Aspirational reframe. Boring = reliable = freedom. Founders who hate hiring will immediately want this version.",
+        "seed": "A managed, systematic hiring process is exactly what this sounds like. The idea sells itself — MORE. just delivers it.",
+        "industries": ["all"], "pain_tags": ["hiring struggles", "team scaling"],
+    },
+    {
+        "id": "seed2", "archetype": "seed", "archetype_label": "Seed",
+        "title": "The Operational Layer Nobody Builds",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "Most growing companies invest in software to automate processes. Almost none invest in the operational layer that makes those tools actually work. The returns on a great ops hire — someone who owns the systems, not just uses them — almost always exceed the next SaaS tool on the wishlist.",
+        "angle": "Positions ops talent as an under-appreciated, high-ROI lever that smart operators already know about.",
+        "seed": "Directly surfaces the value of fractional ops staffing without naming it. A founder who agrees is already convinced of the category.",
+        "industries": ["DTC / Ecommerce", "Marketing Agencies", "SaaS", "Finance / Accounting / CPA Firms"], "pain_tags": ["overhead costs", "team scaling"],
+    },
+    {
+        "id": "seed3", "archetype": "seed", "archetype_label": "Seed",
+        "title": "Geography Is Not the Decision",
+        "platform": "x", "platform_label": "X", "content_type": "post",
+        "hook": "The best founders I've seen aren't asking 'should we hire offshore?' They're asking: 'What's the best talent for this role, and where do they happen to live?' Geography isn't the decision — fit, role clarity, and support structure are. The geography question is just a shortcut for not having defined the role well enough yet.",
+        "angle": "Reframe the offshore question away from cost and toward quality. Shows sophistication about what remote work actually requires.",
+        "seed": "Fit + clarity + support structure is MORE.'s actual differentiator. Lets your ICP arrive at that conclusion independently.",
+        "industries": ["all"], "pain_tags": ["remote ops", "overhead costs"],
+    },
+    {
+        "id": "seed4", "archetype": "seed", "archetype_label": "Seed",
+        "title": "The First Hire That Changes Everything",
+        "platform": "linkedin", "platform_label": "LinkedIn", "content_type": "post",
+        "hook": "Every founder who makes it past 20 people can usually point to one hire that changed everything. It's rarely the most impressive resume. It's usually someone who said 'I'll take that off your plate' — and meant it. Not just the work. The ownership. The accountability. The follow-through.",
+        "angle": "Emotional, specific, and true. Invites founders to recall their own version of this moment and engage.",
+        "seed": "What you're actually selling is the ability to hand something off and trust it. That's a human + system play. That's MORE.",
+        "industries": ["all"], "pain_tags": ["team scaling", "hiring struggles"],
+    },
+]
+
+
+@app.route('/api/social/topics')
+def get_social_topics():
+    leads = load_leads()
+    industry_counts = Counter(l.get('industry', '') for l in leads if l.get('industry'))
+    top_industries = [ind for ind, _ in industry_counts.most_common(3)]
+
+    try:
+        refresh_offset = int(request.args.get('refresh', '0')) * 7
+    except Exception:
+        refresh_offset = 0
+    day_seed = int(datetime.now().strftime('%j'))
+    seed = (day_seed + refresh_offset) % 100
+
+    def score(t):
+        if "all" in t.get("industries", []):
+            return 0
+        return 1 if any(ind in t.get("industries", []) for ind in top_industries) else -1
+
+    pain_mirrors = sorted([t for t in SOCIAL_TOPIC_BANK if t['archetype'] == 'pain_mirror'], key=score, reverse=True)
+    insights     = sorted([t for t in SOCIAL_TOPIC_BANK if t['archetype'] == 'insight'],     key=score, reverse=True)
+    seeds        = sorted([t for t in SOCIAL_TOPIC_BANK if t['archetype'] == 'seed'],        key=score, reverse=True)
+
+    selected = [
+        pain_mirrors[seed % len(pain_mirrors)],
+        insights[(seed + 3) % len(insights)],
+        seeds[(seed + 6) % len(seeds)],
+    ]
+
+    return jsonify({
+        'topics': selected,
+        'context': {
+            'top_industries': top_industries,
+            'lead_count': len(leads),
+        }
+    })
+
+
 if __name__ == '__main__':
     print('\n  MORE. Lead Intelligence')
     print('  Running at -> http://localhost:8080\n')
