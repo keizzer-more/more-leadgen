@@ -276,7 +276,25 @@ td { padding: 12px 16px; vertical-align: middle; }
 .topic-card { background: var(--card2); border-radius: 12px; padding: 14px; }
 .topic-card-title { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
 .topic-card-angle { font-size: 12px; color: var(--gray); line-height: 1.5; }
-.social-topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.social-topics-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+.idea-posts { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .idea-posts { grid-template-columns: 1fr; } }
+.post-box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; }
+.post-box.li-post { border-left: 3px solid #4A9EFF; }
+.post-box.x-post { border-left: 3px solid var(--gray); }
+.post-box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+.post-box-text { font-size: 13px; line-height: 1.65; color: var(--white); opacity: 0.92; white-space: pre-wrap; flex: 1; }
+.post-actions { display: flex; gap: 6px; margin-top: 10px; }
+.post-btn { padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--gray); font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.post-btn:hover { color: var(--white); border-color: var(--green); }
+.post-btn.primary { border-color: rgba(43,182,160,0.35); background: var(--green-dim); color: var(--green); }
+.post-btn.primary:hover { background: var(--green-mid); }
+.post-btn.hearted { color: #ff6b8a; border-color: rgba(255,107,138,0.45); background: rgba(255,107,138,0.08); }
+.archetype-generated { background: rgba(74,158,255,0.12); color: #4A9EFF; border: 1px solid rgba(74,158,255,0.25); }
+.gen-box { background: var(--card); border: 1px solid rgba(43,182,160,0.3); border-radius: 14px; padding: 18px 20px; margin-bottom: 20px; }
+.gen-textarea { width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--white); resize: vertical; min-height: 72px; outline: none; font-family: inherit; line-height: 1.6; transition: border-color 0.15s; }
+.gen-textarea:focus { border-color: rgba(43,182,160,0.5); }
+.gen-textarea::placeholder { color: var(--gray); opacity: 0.55; }
 .social-topic-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; }
 .social-card-chips { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
 .archetype-chip, .platform-chip { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; }
@@ -297,6 +315,16 @@ td { padding: 12px 16px; vertical-align: middle; }
 .social-btn-copy:hover { background: var(--card2); color: var(--white); }
 .social-btn-use { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid rgba(43,182,160,0.3); background: var(--green-dim); color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; }
 .social-btn-use:hover { background: var(--green-mid); }
+.topic-tag  { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: var(--green-dim); color: var(--green); border: 1px solid rgba(43,182,160,0.2); white-space: nowrap; }
+.pain-tag   { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: rgba(230,138,46,0.1); color: #e68a2e; border: 1px solid rgba(230,138,46,0.2); white-space: nowrap; }
+.eng-rate   { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+.eng-rate.high { background: rgba(43,182,160,0.15); color: var(--green); }
+.eng-rate.mid  { background: rgba(240,192,64,0.1); color: #f0c040; }
+.eng-rate.low  { background: var(--card2); color: var(--gray); }
+.perf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.perf-table th { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray); padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+.perf-table td { padding: 9px 10px; border-bottom: 1px solid rgba(28,58,81,0.4); }
+.perf-table tr:last-child td { border-bottom: none; }
 
 /* DRAWER */
 .drawer-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(5,15,25,0.8); backdrop-filter: blur(4px); display: flex; justify-content: flex-end; }
@@ -398,6 +426,55 @@ td { padding: 12px 16px; vertical-align: middle; }
 @media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr 1fr; } }
 
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* TODAY'S FOCUS */
+.focus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.focus-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; transition: all 0.15s; cursor: pointer; min-width: 0; }
+.focus-row:hover { border-color: rgba(43,182,160,0.35); background: var(--card2); }
+.focus-info { flex: 1; min-width: 0; }
+.focus-name { font-size: 13px; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.focus-meta { font-size: 11px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.focus-days { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 100px; flex-shrink: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.focus-days.hot { background: var(--orange-dim); color: var(--orange); }
+.focus-days.ok { background: var(--card2); color: var(--gray); }
+.qa-group { display: flex; gap: 4px; flex-shrink: 0; }
+.qa-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--gray); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; font-family: inherit; text-decoration: none; }
+.qa-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.fresh-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card2); border: 1px solid var(--border); border-radius: 100px; padding: 5px 12px; font-size: 12px; color: var(--white); cursor: pointer; transition: all 0.15s; }
+.fresh-chip:hover { border-color: var(--green); }
+
+/* STALE INDICATOR */
+.stale-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); margin-right: 5px; vertical-align: middle; }
+
+/* TOASTS */
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: var(--card); border: 1px solid rgba(43,182,160,0.4); border-left: 3px solid var(--green); color: var(--white); font-size: 13px; padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(5,15,25,0.5); animation: toastIn 0.2s ease-out; max-width: 320px; }
+.toast.warn { border-color: rgba(255,107,53,0.4); border-left-color: var(--orange); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* KBD HINT */
+.kbd { font-size: 10px; font-family: 'SF Mono', monospace; background: var(--card2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; color: var(--gray); }
+
+/* MOBILE */
+@media (max-width: 820px) {
+  .topbar { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+  .nav-pills { order: 3; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nav-pills::-webkit-scrollbar { display: none; }
+  .nav-pill { white-space: nowrap; padding: 6px 11px; flex-shrink: 0; }
+  .filterbar { padding: 8px 14px; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+  .filterbar .filter-chip, .filterbar .btn-generate, .filterbar .refresh-btn { flex-shrink: 0; }
+  .view { padding: 14px; }
+  .dash-grid { grid-template-columns: 1fr !important; }
+  .focus-grid { grid-template-columns: 1fr; }
+  .analytics-kpi-grid { grid-template-columns: 1fr 1fr; }
+  .analytics-chart-grid { grid-template-columns: 1fr; }
+  .drawer-panel { width: 100%; }
+  .topics-grid, .social-topics-grid { grid-template-columns: 1fr; }
+  .idea-meta-grid { grid-template-columns: 1fr !important; }
+  thead th:nth-child(2), tbody td:nth-child(2),
+  thead th:nth-child(5), tbody td:nth-child(5) { display: none; }
+  .bubble-row-label { width: 110px; }
+}
 </style>
 </head>
 
@@ -427,7 +504,8 @@ td { padding: 12px 16px; vertical-align: middle; }
     </nav>
 
     <div class="topbar-right">
-      <div class="read-only-badge" x-show="isVercel">READ-ONLY</div>
+      <div class="read-only-badge" x-show="isVercel && !cloudEnabled">READ-ONLY</div>
+      <div x-show="cloudEnabled" style="background:var(--green-dim);border:1px solid rgba(43,182,160,0.3);color:var(--green);font-size:10px;font-weight:600;padding:3px 8px;border-radius:100px;letter-spacing:0.05em" title="Cloud storage connected — saves work everywhere">☁ SYNCED</div>
       <button class="theme-btn" @click="toggleTheme()" :title="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'">
         <span x-text="theme === 'dark' ? '☀️' : '🌙'"></span>
       </button>
@@ -444,7 +522,7 @@ td { padding: 12px 16px; vertical-align: middle; }
   <div class="filterbar" x-show="view === 'leads'">
     <div class="search-wrap" style="max-width:220px">
       <span class="search-icon">⌕</span>
-      <input class="search-input" x-model="leadsSearch" @input.debounce.400ms="loadLeads(1)" placeholder="Search name or company…" style="padding-left:34px">
+      <input class="search-input" x-model="leadsSearch" @input.debounce.400ms="loadLeads(1)" placeholder="Search name or company…  ( press / )" style="padding-left:34px">
     </div>
     <div class="filter-chip" :class="statusFilter !== 'all' ? 'active' : ''">
       <span>Status:</span>
@@ -489,6 +567,7 @@ td { padding: 12px 16px; vertical-align: middle; }
       <span>Sort:</span>
       <select x-model="leadsSort" @change="loadLeads(1)" style="color:inherit;padding-left:4px">
         <option value="status">Status</option>
+        <option value="stale">Needs Touch</option>
         <option value="name">Name A–Z</option>
         <option value="date">Date Found</option>
         <option value="tier">Tier</option>
@@ -507,6 +586,53 @@ td { padding: 12px 16px; vertical-align: middle; }
 
     <!-- ══════════ DASHBOARD ══════════ -->
     <div class="view" x-show="view === 'dashboard'">
+
+      <!-- TODAY'S FOCUS -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-header">
+          <span class="card-title">Today's Focus
+            <span x-show="focus.stale_count > 0" style="color:var(--orange);text-transform:none;letter-spacing:0" x-text="'· ' + focus.stale_count + ' leads need a touch'"></span>
+          </span>
+          <span style="font-size:11px;color:var(--gray)">warm → priority → engaged · stalest first</span>
+        </div>
+        <div class="focus-grid" x-show="focus.queue.length > 0">
+          <template x-for="lead in focus.queue" :key="lead.name">
+            <div class="focus-row" @click="openLead(lead.name)">
+              <div class="lead-avatar" style="width:30px;height:30px;font-size:11px" x-text="initials(lead.name)"></div>
+              <div class="focus-info">
+                <div class="focus-name" x-text="lead.name"></div>
+                <div class="focus-meta" x-text="[lead.title, lead.company].filter(Boolean).join(' · ') || lead.industry"></div>
+              </div>
+              <span class="pill" :class="'pill-' + lead.status" x-text="lead.status"></span>
+              <span class="focus-days" :class="lead.days_since_touch >= 7 ? 'hot' : 'ok'"
+                    x-text="lead.days_since_touch === 999 ? 'never' : lead.days_since_touch + 'd'"></span>
+              <div class="qa-group" @click.stop>
+                <a class="qa-btn" x-show="lead.linkedin_url" :href="lead.linkedin_url" target="_blank" title="Open LinkedIn">in</a>
+                <a class="qa-btn" x-show="lead.x_url" :href="lead.x_url" target="_blank" title="Open X">𝕏</a>
+                <button class="qa-btn" @click="quickFocusLog(lead, 'comment')" title="Log a comment">💬</button>
+                <button class="qa-btn" @click="quickFocusLog(lead, 'like')" title="Log a like">👍</button>
+                <button class="qa-btn" @click="quickFocusLog(lead, 'linkedin_connect')" title="Log a connect">➕</button>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div x-show="focus.queue.length === 0" style="font-size:13px;color:var(--gray);padding:16px 0;text-align:center">
+          All caught up — every active lead touched in the last 3 days. 🎉
+        </div>
+        <!-- Fresh Tier 1 -->
+        <div x-show="focus.fresh.length > 0" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-bottom:8px">Fresh Tier 1 — never touched</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <template x-for="lead in focus.fresh" :key="lead.name">
+              <div class="fresh-chip" @click="openLead(lead.name)">
+                <span x-text="lead.name"></span>
+                <span style="font-size:10px;color:var(--gray)" x-text="lead.industry !== 'Unknown' ? lead.industry : lead.title"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
       <div class="dash-grid">
 
         <div class="metric-card">
@@ -518,7 +644,7 @@ td { padding: 12px 16px; vertical-align: middle; }
             <div>
               <div class="metric-label">Total Leads</div>
               <div class="metric-value" x-text="analytics.totals?.total ?? '—'"></div>
-              <div class="metric-indicator up">▲ This week</div>
+              <div class="metric-indicator" :class="analytics.totals?.found_this_week > 0 ? 'up' : 'neutral'" x-text="'▲ ' + (analytics.totals?.found_this_week ?? 0) + ' this week'"></div>
             </div>
             <div>
               <div class="metric-label">Priority</div>
@@ -548,7 +674,7 @@ td { padding: 12px 16px; vertical-align: middle; }
             <div>
               <div class="metric-label">Actions Taken</div>
               <div class="metric-value green" x-text="analytics.totals?.total_engagements ?? '—'"></div>
-              <div class="metric-indicator up">LinkedIn + X</div>
+              <div class="metric-indicator" :class="analytics.totals?.engs_this_week > 0 ? 'up' : 'neutral'" x-text="'▲ ' + (analytics.totals?.engs_this_week ?? 0) + ' this week'"></div>
             </div>
             <div>
               <div class="metric-label">Connects</div>
@@ -573,8 +699,8 @@ td { padding: 12px 16px; vertical-align: middle; }
           <div class="card-header">
             <span class="card-title">Activity Timeline</span>
             <div style="display:flex;gap:12px;font-size:11px;color:var(--gray)">
-              <span><span style="color:var(--green)">●</span> LinkedIn</span>
-              <span><span style="color:var(--orange)">●</span> X</span>
+              <span><span style="color:var(--orange)">●</span> Engagements</span>
+              <span><span style="color:var(--green)">●</span> Leads found</span>
             </div>
           </div>
           <div class="timeline-rows">
@@ -594,7 +720,7 @@ td { padding: 12px 16px; vertical-align: middle; }
                 <div class="timeline-count" x-text="row.count || ''"></div>
               </div>
             </template>
-            <div x-show="timelineRows.length === 0" style="font-size:13px;color:#444;padding:20px 0;text-align:center">No activity yet — start engaging!</div>
+            <div x-show="timelineRows.length === 0" style="font-size:13px;color:var(--gray);padding:20px 0;text-align:center">No activity yet — start engaging!</div>
           </div>
         </div>
 
@@ -621,7 +747,7 @@ td { padding: 12px 16px; vertical-align: middle; }
               </div>
             </template>
           </div>
-          <div style="margin-top:14px;font-size:11px;color:#444;">Each dot = up to 20 leads · colored by ICP tier</div>
+          <div style="margin-top:14px;font-size:11px;color:var(--gray);">Each dot = up to 20 leads · colored by ICP tier</div>
         </div>
 
       </div>
@@ -646,6 +772,7 @@ td { padding: 12px 16px; vertical-align: middle; }
               <th>Tier</th>
               <th>Status</th>
               <th>Found</th>
+              <th>Last Touch</th>
               <th></th>
             </tr>
           </thead>
@@ -668,7 +795,11 @@ td { padding: 12px 16px; vertical-align: middle; }
                 <td>
                   <span class="pill" :class="'pill-' + (lead.status || 'new')" x-text="lead.status || 'new'"></span>
                 </td>
-                <td style="font-size:11px;color:#444;font-variant-numeric:tabular-nums" x-text="lead.date_found || '—'"></td>
+                <td style="font-size:11px;color:var(--gray);font-variant-numeric:tabular-nums" x-text="lead.date_found || '—'"></td>
+                <td style="font-size:11px;color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap">
+                  <span class="stale-dot" x-show="isStale(lead)" title="7+ days since last touch"></span>
+                  <span x-text="lead.last_touch || '—'"></span>
+                </td>
                 <td @click.stop>
                   <a x-show="lead.linkedin_url" :href="lead.linkedin_url" target="_blank" class="social-link li">in</a>
                   <a x-show="lead.x_url" :href="lead.x_url" target="_blank" class="social-link x">𝕏</a>
@@ -676,7 +807,7 @@ td { padding: 12px 16px; vertical-align: middle; }
               </tr>
             </template>
             <tr x-show="leads.length === 0">
-              <td colspan="6" style="text-align:center;color:#444;padding:40px;font-size:13px">No leads match your filters</td>
+              <td colspan="7" style="text-align:center;color:var(--gray);padding:40px;font-size:13px">No leads match your filters</td>
             </tr>
           </tbody>
         </table>
@@ -725,11 +856,105 @@ td { padding: 12px 16px; vertical-align: middle; }
         </div>
       </div>
 
-      <!-- Platform tabs -->
-      <div class="pill-toggle" style="margin-bottom:16px;display:inline-flex">
-        <button class="pill-toggle-btn" :class="activityPlatform === 'all' ? 'active' : ''" @click="activityPlatform = 'all'">All</button>
-        <button class="pill-toggle-btn" :class="activityPlatform === 'linkedin' ? 'active' : ''" @click="activityPlatform = 'linkedin'">LinkedIn</button>
-        <button class="pill-toggle-btn" :class="activityPlatform === 'x' ? 'active' : ''" @click="activityPlatform = 'x'">X</button>
+      <!-- Topic & Pain Point Performance -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px" x-show="topicPerf.length > 0 || painPointPerf.length > 0" class="idea-meta-grid">
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">By Topic Archetype</span></div>
+          <table class="perf-table">
+            <thead><tr><th>Topic</th><th>Posts</th><th>Avg Impressions</th><th>Eng Rate</th></tr></thead>
+            <tbody>
+              <template x-for="row in topicPerf" :key="row.label">
+                <tr>
+                  <td><span class="topic-tag" x-text="row.label"></span></td>
+                  <td style="font-variant-numeric:tabular-nums;font-weight:700" x-text="row.count"></td>
+                  <td style="font-variant-numeric:tabular-nums;color:var(--white)" x-text="row.avg_views ? row.avg_views.toLocaleString() : '—'"></td>
+                  <td><span class="eng-rate" :class="row.eng_rate > 5 ? 'high' : row.eng_rate > 2 ? 'mid' : 'low'" x-text="row.avg_views ? row.eng_rate.toFixed(1) + '%' : '—'"></span></td>
+                </tr>
+              </template>
+              <tr x-show="topicPerf.length === 0"><td colspan="4" style="color:var(--gray);font-style:italic;text-align:center;padding:16px">Tag posts with a topic to see performance</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">By Pain Point</span></div>
+          <table class="perf-table">
+            <thead><tr><th>Pain Point</th><th>Posts</th><th>Avg Impressions</th><th>Eng Rate</th></tr></thead>
+            <tbody>
+              <template x-for="row in painPointPerf" :key="row.label">
+                <tr>
+                  <td><span class="pain-tag" x-text="row.label"></span></td>
+                  <td style="font-variant-numeric:tabular-nums;font-weight:700" x-text="row.count"></td>
+                  <td style="font-variant-numeric:tabular-nums;color:var(--white)" x-text="row.avg_views ? row.avg_views.toLocaleString() : '—'"></td>
+                  <td><span class="eng-rate" :class="row.eng_rate > 5 ? 'high' : row.eng_rate > 2 ? 'mid' : 'low'" x-text="row.avg_views ? row.eng_rate.toFixed(1) + '%' : '—'"></span></td>
+                </tr>
+              </template>
+              <tr x-show="painPointPerf.length === 0"><td colspan="4" style="color:var(--gray);font-style:italic;text-align:center;padding:16px">Tag posts with a pain point to see performance</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Progress Overview: week × month side by side -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px" class="idea-meta-grid">
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">Progress by Week</span></div>
+          <table class="content-perf-table">
+            <thead><tr><th>Week</th><th>Posts</th><th>Comments</th><th>Views</th><th>Likes</th></tr></thead>
+            <tbody>
+              <template x-for="row in activityProgress.weeks" :key="row.label">
+                <tr>
+                  <td style="font-size:11px;color:var(--gray);white-space:nowrap" x-text="row.label"></td>
+                  <td style="font-weight:700;font-variant-numeric:tabular-nums" x-text="row.posts"></td>
+                  <td style="font-weight:700;font-variant-numeric:tabular-nums" x-text="row.comments"></td>
+                  <td style="font-variant-numeric:tabular-nums;color:var(--gray)" x-text="row.views || '—'"></td>
+                  <td style="font-variant-numeric:tabular-nums;color:var(--gray)" x-text="row.likes || '—'"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">Progress by Month</span></div>
+          <table class="content-perf-table">
+            <thead><tr><th>Month</th><th>Posts</th><th>Comments</th><th>Views</th><th>Likes</th></tr></thead>
+            <tbody>
+              <template x-for="row in activityProgress.months" :key="row.label">
+                <tr>
+                  <td style="font-size:11px;color:var(--gray);white-space:nowrap" x-text="row.label"></td>
+                  <td style="font-weight:700;font-variant-numeric:tabular-nums" x-text="row.posts"></td>
+                  <td style="font-weight:700;font-variant-numeric:tabular-nums" x-text="row.comments"></td>
+                  <td style="font-variant-numeric:tabular-nums;color:var(--gray)" x-text="row.views || '—'"></td>
+                  <td style="font-variant-numeric:tabular-nums;color:var(--gray)" x-text="row.likes || '—'"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Filters: platform · type · time -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+        <div class="pill-toggle" style="display:inline-flex">
+          <button class="pill-toggle-btn" :class="activityPlatform === 'all' ? 'active' : ''" @click="activityPlatform = 'all'">All</button>
+          <button class="pill-toggle-btn" :class="activityPlatform === 'linkedin' ? 'active' : ''" @click="activityPlatform = 'linkedin'">LinkedIn</button>
+          <button class="pill-toggle-btn" :class="activityPlatform === 'x' ? 'active' : ''" @click="activityPlatform = 'x'">X</button>
+        </div>
+        <div class="pill-toggle" style="display:inline-flex">
+          <button class="pill-toggle-btn" :class="activityType === 'all' ? 'active' : ''" @click="activityType = 'all'">All types</button>
+          <button class="pill-toggle-btn" :class="activityType === 'post' ? 'active' : ''" @click="activityType = 'post'">Posts</button>
+          <button class="pill-toggle-btn" :class="activityType === 'comment' ? 'active' : ''" @click="activityType = 'comment'">Comments</button>
+        </div>
+        <div class="filter-chip" :class="activityTime !== 'all' ? 'active' : ''">
+          <span>Time:</span>
+          <select x-model="activityTime" style="color:inherit;padding-left:4px">
+            <option value="all">All time</option>
+            <option value="this_week">This week</option>
+            <option value="last_week">Last week</option>
+            <option value="this_month">This month</option>
+            <option value="last_month">Last month</option>
+          </select>
+        </div>
+        <span style="font-size:11px;color:var(--gray)" x-text="myActivityFiltered.length + ' shown'"></span>
       </div>
 
       <!-- Post feed -->
@@ -746,11 +971,21 @@ td { padding: 12px 16px; vertical-align: middle; }
               <div style="font-size:13px;color:var(--white);line-height:1.5;margin-bottom:8px" x-text="post.content_preview"></div>
               <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
                 <span style="font-size:11px;color:var(--gray)" x-text="post.date"></span>
-                <span x-show="post.views > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--white);font-weight:700" x-text="post.views"></span> views</span>
+                <span x-show="post.views > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--white);font-weight:700" x-text="(+post.views).toLocaleString()"></span> views</span>
                 <span x-show="post.likes > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--green);font-weight:700" x-text="post.likes"></span> likes</span>
                 <span x-show="post.replies > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--white);font-weight:700" x-text="post.replies"></span> comments</span>
                 <span x-show="post.retweets > 0" style="font-size:11px;color:var(--gray)"><span style="color:var(--white);font-weight:700" x-text="post.retweets"></span> reposts</span>
+                <template x-if="post.views > 0 && (post.likes > 0 || post.replies > 0 || post.retweets > 0)">
+                  <span class="eng-rate"
+                    :class="((+post.likes+(+post.replies)+(+post.retweets))/(+post.views)*100) > 5 ? 'high' : ((+post.likes+(+post.replies)+(+post.retweets))/(+post.views)*100) > 2 ? 'mid' : 'low'"
+                    x-text="(((+post.likes+(+post.replies)+(+post.retweets))/(+post.views))*100).toFixed(1) + '% eng'">
+                  </span>
+                </template>
                 <a x-show="post.url" :href="post.url" target="_blank" style="font-size:11px;color:var(--green);text-decoration:none;margin-left:auto">View post ↗</a>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" x-show="post.topic || post.pain_point">
+                <span class="topic-tag" x-show="post.topic" x-text="post.topic"></span>
+                <span class="pain-tag" x-show="post.pain_point" x-text="post.pain_point"></span>
               </div>
             </div>
           </div>
@@ -924,15 +1159,23 @@ td { padding: 12px 16px; vertical-align: middle; }
           </div>
           <div x-show="insightsOpen">
             <div class="goals-section-body">
-              <template x-for="(q, idx) in dailyInsightQuestions" :key="idx">
+              <div style="font-size:11px;color:var(--gray);margin-bottom:2px">3 questions per day, rotating. Answer from what you saw in the feed today.</div>
+              <template x-for="item in todaysInsightQuestions" :key="item.idx">
                 <div class="insight-item">
-                  <div class="insight-q" x-text="(idx + 1) + '. ' + q"></div>
+                  <div class="insight-q" x-text="item.n + '. ' + item.q"></div>
                   <textarea class="insight-textarea" rows="2"
                     :placeholder="'Your answer for today...'"
-                    x-model="insightAnswers[idx]"
-                    @blur="saveInsight(idx, insightAnswers[idx])"></textarea>
+                    x-model="insightAnswers[item.idx]"
+                    @blur="saveInsight(item.idx, insightAnswers[item.idx])"></textarea>
                 </div>
               </template>
+              <div class="insight-item" style="border-color:rgba(43,182,160,0.3)">
+                <div class="insight-q" style="color:var(--green)">4. Other insights — anything else you noticed today</div>
+                <textarea class="insight-textarea" rows="2"
+                  placeholder="Patterns, surprises, competitor moves, a lead's phrasing worth stealing…"
+                  x-model="insightAnswers.other"
+                  @blur="saveInsight('other', insightAnswers.other)"></textarea>
+              </div>
             </div>
           </div>
         </div>
@@ -960,10 +1203,19 @@ td { padding: 12px 16px; vertical-align: middle; }
                 <span class="intel-cat-icon" x-text="cat.icon"></span>
                 <div>
                   <div class="intel-cat-title" x-text="cat.title"></div>
-                  <div class="intel-cat-sub" x-text="cat.questions.length + ' research questions'"></div>
+                  <div class="intel-cat-sub">
+                    <span x-text="cat.questions.length + ' research questions'"></span>
+                    <span x-show="cat.lastRun" style="color:var(--green)" x-text="' · last run ' + cat.lastRun"></span>
+                  </div>
                 </div>
               </div>
-              <span class="intel-cat-chevron" :class="cat.open ? 'open' : ''">▾</span>
+              <div style="display:flex;align-items:center;gap:10px" @click.stop>
+                <button class="btn-submit" style="padding:7px 16px;border-radius:8px;font-size:11px" @click="runIntelSearch(cat)" :disabled="cat.running">
+                  <span x-show="!cat.running">⌕ Run Search</span>
+                  <span x-show="cat.running">Researching… ~1 min</span>
+                </button>
+                <span class="intel-cat-chevron" :class="cat.open ? 'open' : ''" @click="cat.open = !cat.open">▾</span>
+              </div>
             </div>
             <div class="intel-questions" x-show="cat.open">
               <template x-for="(q, qi) in cat.questions" :key="qi">
@@ -1024,13 +1276,28 @@ td { padding: 12px 16px; vertical-align: middle; }
         </button>
       </div>
 
+      <!-- YOUR THOUGHTS → POSTS -->
+      <div class="gen-box">
+        <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--green);margin-bottom:4px">✍️ Your Thoughts → Posts</div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:10px">Dump a raw thought, observation, or client story. Get 1 LinkedIn post + 3 X posts in your voice.</div>
+        <textarea class="gen-textarea" x-model="thoughtInput" placeholder="e.g. Client told me today they spent 4 months interviewing for an ops role, then hired their cousin. It blew up in 6 weeks…"></textarea>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+          <button class="btn-submit" style="flex:0 0 auto;padding:9px 22px;border-radius:8px" @click="generateFromThought()" :disabled="genLoading">
+            <span x-show="!genLoading">Generate Posts →</span>
+            <span x-show="genLoading">Writing in your voice…</span>
+          </button>
+          <span x-show="genError" style="font-size:12px;color:var(--orange)" x-text="genError"></span>
+        </div>
+      </div>
+
       <!-- Archetype legend -->
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
         <span style="font-size:11px;color:var(--gray)">Topic archetypes:</span>
         <span class="archetype-chip archetype-pain_mirror">Pain Mirror</span>
         <span class="archetype-chip archetype-insight">Insight</span>
         <span class="archetype-chip archetype-seed">Seed</span>
-        <span style="font-size:11px;color:var(--gray);margin-left:4px">— speak to pain · share expertise · plant curiosity</span>
+        <span class="archetype-chip archetype-generated">Your Idea</span>
+        <span style="font-size:11px;color:var(--gray);margin-left:4px">— speak to pain · share expertise · plant curiosity · from your thoughts</span>
       </div>
 
       <!-- Cards -->
@@ -1039,29 +1306,53 @@ td { padding: 12px 16px; vertical-align: middle; }
           <div class="social-topic-card">
             <div class="social-card-chips">
               <span class="archetype-chip" :class="'archetype-' + topic.archetype" x-text="topic.archetype_label"></span>
-              <span class="platform-chip" :class="'platform-' + topic.platform" x-text="topic.platform_label"></span>
-            </div>
-
-            <div class="social-topic-title" x-text="topic.title"></div>
-
-            <div class="social-hook-label">Opening hook</div>
-            <div class="social-hook-box" x-text="topic.hook"></div>
-
-            <div class="social-detail-label">The angle</div>
-            <div class="social-detail-text" x-text="topic.angle"></div>
-
-            <div class="social-detail-label" style="color:rgba(43,182,160,0.7)">Seeds MORE. because</div>
-            <div class="social-detail-text seed-text" x-text="topic.seed"></div>
-
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px" x-show="topic.pain_tags?.length">
               <template x-for="tag in (topic.pain_tags || [])" :key="tag">
                 <span class="social-pain-tag" x-text="tag"></span>
               </template>
             </div>
 
-            <div class="social-card-actions">
-              <button class="social-btn-copy" @click="copyHook(topic)" x-text="copiedId === topic.id ? '✓ Copied!' : 'Copy Hook'"></button>
-              <button class="social-btn-use" @click="useThisTopic(topic)">Use This →</button>
+            <div class="social-topic-title" x-text="topic.title"></div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="idea-meta-grid">
+              <div>
+                <div class="social-detail-label">The angle</div>
+                <div class="social-detail-text" style="margin-bottom:0" x-text="topic.angle"></div>
+              </div>
+              <div>
+                <div class="social-detail-label" style="color:rgba(43,182,160,0.7)">Seeds MORE. because</div>
+                <div class="social-detail-text seed-text" style="margin-bottom:0" x-text="topic.seed"></div>
+              </div>
+            </div>
+
+            <div class="idea-posts">
+              <!-- LinkedIn post -->
+              <div class="post-box li-post">
+                <div class="post-box-label"><span>💼 LinkedIn Post</span></div>
+                <div class="post-box-text" x-show="editingKey !== topic.id + '-li'" x-text="topic.li_post"></div>
+                <textarea class="gen-textarea" style="min-height:240px" x-show="editingKey === topic.id + '-li'" x-model="topic.li_post"></textarea>
+                <div class="post-actions">
+                  <button class="post-btn primary" @click="copyText(topic.id + '-li', topic.li_post)" x-text="copiedId === topic.id + '-li' ? '✓ Copied' : 'Copy'"></button>
+                  <button class="post-btn" @click="postFromTopic('linkedin', topic.li_post)">Log as posted</button>
+                  <button class="post-btn" @click="editingKey = editingKey === topic.id + '-li' ? null : topic.id + '-li'" x-text="editingKey === topic.id + '-li' ? '✓ Done' : 'Edit'"></button>
+                  <button class="post-btn" :class="isLiked(topic.li_post) ? 'hearted' : ''" @click="heartPost('linkedin', topic.li_post)" :title="isLiked(topic.li_post) ? 'Unheart' : 'Heart this — the generator learns your taste'" x-text="isLiked(topic.li_post) ? '♥' : '♡'"></button>
+                </div>
+              </div>
+              <!-- X posts -->
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <template x-for="(xp, xi) in (topic.x_posts || [])" :key="xi">
+                  <div class="post-box x-post">
+                    <div class="post-box-label"><span x-text="'𝕏 Post ' + (xi + 1)"></span></div>
+                    <div class="post-box-text" x-show="editingKey !== topic.id + '-x' + xi" x-text="topic.x_posts[xi]"></div>
+                    <textarea class="gen-textarea" style="min-height:80px" x-show="editingKey === topic.id + '-x' + xi" x-model="topic.x_posts[xi]"></textarea>
+                    <div class="post-actions">
+                      <button class="post-btn primary" @click="copyText(topic.id + '-x' + xi, topic.x_posts[xi])" x-text="copiedId === topic.id + '-x' + xi ? '✓ Copied' : 'Copy'"></button>
+                      <button class="post-btn" @click="postFromTopic('x', topic.x_posts[xi])">Log as posted</button>
+                      <button class="post-btn" @click="editingKey = editingKey === topic.id + '-x' + xi ? null : topic.id + '-x' + xi" x-text="editingKey === topic.id + '-x' + xi ? '✓ Done' : 'Edit'"></button>
+                      <button class="post-btn" :class="isLiked(topic.x_posts[xi]) ? 'hearted' : ''" @click="heartPost('x', topic.x_posts[xi])" :title="isLiked(topic.x_posts[xi]) ? 'Unheart' : 'Heart this — the generator learns your taste'" x-text="isLiked(topic.x_posts[xi]) ? '♥' : '♡'"></button>
+                    </div>
+                  </div>
+                </template>
+              </div>
             </div>
           </div>
         </template>
@@ -1108,12 +1399,14 @@ td { padding: 12px 16px; vertical-align: middle; }
         <div class="social-btns">
           <a x-show="drawer.lead?.linkedin_url" :href="drawer.lead?.linkedin_url" target="_blank" class="social-btn li">💼 LinkedIn ↗</a>
           <a x-show="drawer.lead?.x_url" :href="drawer.lead?.x_url" target="_blank" class="social-btn xb">𝕏 Twitter ↗</a>
-          <span x-show="!drawer.lead?.linkedin_url && !drawer.lead?.x_url" style="font-size:12px;color:#444">No social links found</span>
+          <a x-show="drawer.lead?.email" :href="'mailto:' + drawer.lead?.email" class="social-btn xb">✉️ <span x-text="drawer.lead?.email"></span></a>
+          <span x-show="!drawer.lead?.linkedin_url && !drawer.lead?.x_url && !drawer.lead?.email" style="font-size:12px;color:var(--gray)">No contact info found</span>
         </div>
-        <button class="btn-edit-links" style="margin-top:8px" @click="toggleEditLinks()">Edit Links</button>
+        <button class="btn-edit-links" style="margin-top:8px" @click="toggleEditLinks()">Edit Contact Info</button>
         <div class="edit-links-form" x-show="showEditLinks">
           <input class="link-input" x-model="editLinks.linkedin_url" placeholder="LinkedIn URL…">
           <input class="link-input" x-model="editLinks.x_url" placeholder="X / Twitter URL…">
+          <input class="link-input" x-model="editLinks.email" placeholder="Email…">
           <div style="display:flex;gap:8px">
             <button class="btn-cancel" style="padding:8px" @click="showEditLinks = false">Cancel</button>
             <button class="btn-submit" style="padding:8px" @click="saveEditLinks()">Save Links</button>
@@ -1181,6 +1474,10 @@ td { padding: 12px 16px; vertical-align: middle; }
       <div>
         <div class="drawer-section-label">Log an Action</div>
         <div class="quick-log">
+          <div class="pill-toggle" style="align-self:flex-start">
+            <button class="pill-toggle-btn" :class="quickLog.platform === 'linkedin' ? 'active' : ''" @click="quickLog.platform = 'linkedin'">LinkedIn</button>
+            <button class="pill-toggle-btn" :class="quickLog.platform === 'x' ? 'active' : ''" @click="quickLog.platform = 'x'">X</button>
+          </div>
           <select class="log-select" x-model="quickLog.action_type">
             <option value="linkedin_connect">LinkedIn Connect</option>
             <option value="follow">Follow</option>
@@ -1254,17 +1551,43 @@ td { padding: 12px 16px; vertical-align: middle; }
         @focus="searchLeads()"
         @blur="$nextTick(() => { leadSearchResults = [] })"
         placeholder="Associated lead — search by name…">
-      <div class="autocomplete-list" x-show="leadSearchResults.length > 0">
+      <div class="autocomplete-list" x-show="leadSearchResults.length > 0 || (newPost.associated_lead || '').trim().length >= 2">
         <template x-for="r in leadSearchResults" :key="r.name">
           <div class="autocomplete-item" @mousedown.prevent="newPost.associated_lead = r.name; leadSearchResults = []">
             <span x-text="r.name"></span>
             <span class="autocomplete-item-sub" x-text="[r.title, r.company].filter(Boolean).join(' · ')"></span>
           </div>
         </template>
+        <div class="autocomplete-item" style="color:var(--green)"
+             x-show="(newPost.associated_lead || '').trim().length >= 2 && !leadSearchResults.some(r => r.name.toLowerCase() === newPost.associated_lead.trim().toLowerCase())"
+             @mousedown.prevent="createLeadInline()">
+          <span x-text="'➕ Add “' + newPost.associated_lead.trim() + '” as new lead'"></span>
+          <span class="autocomplete-item-sub">Creates a lead you can enrich later</span>
+        </div>
       </div>
     </div>
     <div style="height:8px"></div>
     <input class="modal-input" x-model="newPost.date" type="date">
+
+    <div class="modal-section-label">Topic & Pain Point</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <select class="modal-input" x-model="newPost.topic" style="margin-bottom:0">
+        <option value="">Topic archetype…</option>
+        <option value="Pain Mirror">Pain Mirror</option>
+        <option value="Insight">Insight</option>
+        <option value="Seed">Seed</option>
+        <option value="Other">Other</option>
+      </select>
+      <select class="modal-input" x-model="newPost.pain_point" style="margin-bottom:0">
+        <option value="">Pain point…</option>
+        <option value="hiring struggles">Hiring struggles</option>
+        <option value="team scaling">Team scaling</option>
+        <option value="remote ops">Remote ops</option>
+        <option value="overhead costs">Overhead costs</option>
+        <option value="AI + talent">AI + talent</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
 
     <div class="modal-section-label">Metrics (optional)</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
@@ -1286,6 +1609,19 @@ td { padding: 12px 16px; vertical-align: middle; }
   <div class="modal" style="max-width:480px">
     <div class="modal-title">Add Lead</div>
 
+    <!-- Quick import from LinkedIn -->
+    <div style="background:var(--card2);border:1px solid rgba(43,182,160,0.3);border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--green);margin-bottom:8px">⚡ Quick Import — paste LinkedIn URL</div>
+      <input class="modal-input" style="margin-bottom:8px" x-model="importUrl" placeholder="https://linkedin.com/in/…" @keydown.enter="importFromLinkedIn()">
+      <button class="btn-submit" style="width:100%;padding:9px;border-radius:8px" @click="importFromLinkedIn()" :disabled="importing">
+        <span x-show="!importing">Import &amp; Save automatically</span>
+        <span x-show="importing">Scraping profile… ~30s</span>
+      </button>
+      <div x-show="importError" style="font-size:11px;color:var(--orange);margin-top:6px" x-text="importError"></div>
+      <div style="font-size:10px;color:var(--gray);margin-top:6px;opacity:0.8">Pulls name, title, company, bio via Apify. Email isn't public on LinkedIn — add it below or in the lead's profile later.</div>
+    </div>
+
+    <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-bottom:8px">Or add manually</div>
     <input class="modal-input" x-model="newLead.name"    placeholder="Full name *">
     <input class="modal-input" x-model="newLead.company" placeholder="Company">
     <input class="modal-input" x-model="newLead.title"   placeholder="Job title">
@@ -1307,6 +1643,7 @@ td { padding: 12px 16px; vertical-align: middle; }
 
     <input class="modal-input" x-model="newLead.linkedin_url" placeholder="LinkedIn URL">
     <input class="modal-input" x-model="newLead.x_url"        placeholder="X / Twitter URL">
+    <input class="modal-input" x-model="newLead.email"        placeholder="Email (if known)" type="email">
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0">
       <select class="modal-input" x-model="newLead.region" style="cursor:pointer;appearance:none;margin-bottom:0">
@@ -1357,12 +1694,21 @@ td { padding: 12px 16px; vertical-align: middle; }
   </div>
 </div>
 
+<!-- TOASTS -->
+<div class="toast-wrap">
+  <template x-for="t in toasts" :key="t.id">
+    <div class="toast" :class="t.type" x-text="t.msg"></div>
+  </template>
+</div>
+
 <script>
 function app() {
   return {
     view: 'dashboard',
     loading: false,
     isVercel: false,
+    cloudEnabled: false,
+    writesEnabled: true,
     theme: 'dark',
 
     // Data
@@ -1375,6 +1721,8 @@ function app() {
     engagements: [],
     myActivity: { posts: [], totals: {} },
     activityPlatform: 'all',
+    activityType: 'all',
+    activityTime: 'all',
     topics: {},
     intel: {},
     goals: {},
@@ -1396,11 +1744,19 @@ function app() {
     timelineRows: [],
     industryBubbles: [],
 
+    // Focus queue + toasts
+    focus: { queue: [], fresh: [], stale_count: 0 },
+    toasts: [],
+    toastId: 0,
+
     // Drawer
     drawer: { open: false, lead: null, notes: '' },
-    quickLog: { action_type: 'comment', copy_used: '' },
+    quickLog: { action_type: 'comment', copy_used: '', platform: 'linkedin' },
     showEditLinks: false,
-    editLinks: { linkedin_url: '', x_url: '' },
+    editLinks: { linkedin_url: '', x_url: '', email: '' },
+    importUrl: '',
+    importing: false,
+    importError: '',
 
     // Modals
     showLogModal: false,
@@ -1410,7 +1766,7 @@ function app() {
     generateSuccess: false,
     newLog: { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' },
     generateForm: { platform: 'both', tier: 'all' },
-    newPost: { platform: 'linkedin', type: 'post', content_preview: '', url: '', associated_lead: '', date: new Date().toISOString().slice(0,10), views: '', likes: '', replies: '', retweets: '' },
+    newPost: { platform: 'linkedin', type: 'post', content_preview: '', url: '', associated_lead: '', date: new Date().toISOString().slice(0,10), views: '', likes: '', replies: '', retweets: '', topic: '', pain_point: '' },
     leadSearchResults: [],
     newLead: { name: '', company: '', title: '', industry: '', tier: '', linkedin_url: '', x_url: '', region: 'US', source: 'manual', notes: '' },
     addLeadError: '',
@@ -1423,6 +1779,12 @@ function app() {
     socialLoading: false,
     socialRefreshCount: 0,
     copiedId: null,
+    thoughtInput: '',
+    genLoading: false,
+    genError: '',
+    generatedTopics: [],
+    editingKey: null,
+    likedContents: [],
 
     // Charts registry
     charts: {},
@@ -1460,7 +1822,20 @@ function app() {
       'Are they currently hiring (check LinkedIn Jobs)?',
       'Are they responding to your comments?',
       'Are they visiting your profile after you comment?',
+      'What content formats got the most engagement from your ICP today?',
+      'Which industries showed the strongest buying signals today?',
     ],
+
+    get todaysInsightQuestions() {
+      // 3 rotating questions per day, stable within the day
+      const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000)
+      const bank = this.dailyInsightQuestions
+      const start = (dayOfYear * 3) % bank.length
+      return [0, 1, 2].map(i => {
+        const idx = (start + i) % bank.length
+        return { idx, n: i + 1, q: bank[idx] }
+      })
+    },
 
     weeklyGoals: [
       { label: 'Leads Discovered',     key: 'total',              target: 200 },
@@ -1478,7 +1853,7 @@ function app() {
 
     intelCategories: [
       {
-        id: 'industry', icon: '🏭', title: 'Industry Opportunity Mapping', open: true,
+        id: 'industry', icon: '🏭', title: 'Industry Opportunity Mapping', open: true, running: false, lastRun: '',
         questions: [
           { question: 'Which industries have the highest volume of open roles right now — and are struggling to fill them?', data_key: 'industry_opportunity.lead_volume_by_industry', answer: '' },
           { question: 'Which industries have hiring demand but the fewest staffing providers serving them?', answer: null },
@@ -1489,7 +1864,7 @@ function app() {
         ]
       },
       {
-        id: 'psychology', icon: '🧠', title: 'ICP Psychology', open: false,
+        id: 'psychology', icon: '🧠', title: 'ICP Psychology', open: false, running: false, lastRun: '',
         questions: [
           { question: 'What hiring problems are they openly complaining about — quality, speed, cost, retention, or all of it?', answer: '' },
           { question: 'What risks are they most afraid of when considering offshore hiring — communication gaps, timezone issues, cultural fit, or accountability?', answer: null },
@@ -1500,7 +1875,7 @@ function app() {
         ]
       },
       {
-        id: 'competitive', icon: '⚔️', title: 'Competitive Landscape', open: false,
+        id: 'competitive', icon: '⚔️', title: 'Competitive Landscape', open: false, running: false, lastRun: '',
         questions: [
           { question: 'What angles are other staffing and recruitment firms using most — cost savings, talent quality, speed, compliance, managed service?', answer: null },
           { question: 'Which of those angles is overused and starting to sound like noise to the ICP?', answer: null },
@@ -1511,7 +1886,7 @@ function app() {
         ]
       },
       {
-        id: 'channel', icon: '📡', title: 'Channel & Attention Strategy', open: false,
+        id: 'channel', icon: '📡', title: 'Channel & Attention Strategy', open: false, running: false, lastRun: '',
         questions: [
           { question: 'Where are ICP leads most active — LinkedIn, X, industry forums, newsletters, podcasts?', answer: null },
           { question: 'What content format is getting the most genuine engagement from your ICP — text posts, short takes, threads, polls, video?', answer: null },
@@ -1530,6 +1905,41 @@ function app() {
       document.documentElement.setAttribute('data-theme', this.theme)
 
       this.isVercel = !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')
+
+      // Server config: cloud storage enables writes even on Vercel
+      try {
+        const cfg = await (await fetch('/api/config')).json()
+        this.cloudEnabled = !!cfg.cloud
+        this.writesEnabled = !this.isVercel || this.cloudEnabled
+      } catch(e) { this.writesEnabled = !this.isVercel }
+
+      // Local + cloud: merge agent-written files into the cloud store first
+      if (!this.isVercel && this.cloudEnabled) {
+        try {
+          const s = await (await fetch('/api/sync/agent-data', { method: 'POST' })).json()
+          if (s.synced && s.new_leads_from_files > 0) this.toast(s.new_leads_from_files + ' new agent leads synced to cloud ✓')
+        } catch(e) {}
+      }
+
+      // Keyboard shortcuts: Esc closes · / searches · 1-7 switch views
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.drawer.open = false
+          this.showLogModal = this.showGenerateModal = this.showAddPostModal = this.showAddLeadModal = false
+          return
+        }
+        const tag = document.activeElement?.tagName
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return
+        if (e.key === '/') {
+          e.preventDefault()
+          this.switchView('leads')
+          this.$nextTick(() => document.querySelector('.search-input')?.focus())
+          return
+        }
+        const n = parseInt(e.key)
+        if (n >= 1 && n <= this.navItems.length) this.switchView(this.navItems[n - 1].id)
+      })
+
       await Promise.all([
         this.loadAnalytics(),
         this.loadLeads(1),
@@ -1539,7 +1949,57 @@ function app() {
         this.loadIntel(),
         this.loadBatches(),
         this.loadGoals(),
+        this.loadFocus(),
+        this.loadLiked(),
       ])
+    },
+
+    toast(msg, type = '') {
+      const id = ++this.toastId
+      this.toasts.push({ id, msg, type })
+      setTimeout(() => { this.toasts = this.toasts.filter(t => t.id !== id) }, 2600)
+    },
+
+    guardWrite() {
+      if (!this.writesEnabled) {
+        this.toast('Read-only — connect cloud storage or run locally to save', 'warn')
+        return true
+      }
+      return false
+    },
+
+    async loadFocus() {
+      try {
+        const res = await fetch('/api/focus')
+        this.focus = await res.json()
+      } catch(e) { this.focus = { queue: [], fresh: [], stale_count: 0 } }
+    },
+
+    isStale(lead) {
+      const active = ['priority', 'warm', 'engaged', 'following']
+      return active.includes(lead.status) && lead.days_since_touch != null && lead.days_since_touch >= 7
+    },
+
+    async quickFocusLog(lead, action) {
+      if (this.guardWrite()) return
+      const platform = lead.linkedin_url ? 'linkedin' : 'x'
+      try {
+        await fetch('/api/engagements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lead_name: lead.name, platform, action_type: action,
+            executed: true, status: 'completed',
+            date: new Date().toISOString().slice(0,10),
+          }),
+        })
+        this.toast(this.actionLabel(action) + ' — ' + lead.name + ' ✓')
+        if (action === 'comment' || action === 'reply') {
+          this.markGoalDone('comments_count', (this.goalsToday.comments_count || 0) + 1)
+        }
+        this.loadFocus()
+        this.loadAnalytics()
+      } catch(e) { this.toast('Failed to log action', 'warn') }
     },
 
     toggleTheme() {
@@ -1621,12 +2081,12 @@ function app() {
             datasets: [{
               label: 'Leads',
               data: dates.map(d => byDate[d]),
-              borderColor: '#AAFF00',
-              backgroundColor: 'rgba(170,255,0,0.08)',
+              borderColor: '#2bb6a0',
+              backgroundColor: 'rgba(43,182,160,0.10)',
               fill: true,
               tension: 0.4,
               pointRadius: 3,
-              pointBackgroundColor: '#AAFF00',
+              pointBackgroundColor: '#2bb6a0',
             }]
           },
           options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { display: false } } }
@@ -1639,7 +2099,7 @@ function app() {
       if (psEl) {
         const t = this.analytics.totals || {}
         const statuses = ['priority','engaged','warm','following','new','converted']
-        const colors = ['#FF6B35','#AAFF00','#FFB800','#A855F7','#4A9EFF','#00D1A0']
+        const colors = ['#FF6B35','#2bb6a0','#FFB800','#A855F7','#4A9EFF','#00D1A0']
         this.charts['pipelineStatus'] = new Chart(psEl, {
           type: 'bar',
           data: {
@@ -1664,7 +2124,7 @@ function app() {
       if (idEl) {
         const ind = this.intel.industry_opportunity?.lead_volume_by_industry || {}
         const entries = Object.entries(ind).sort((a,b) => b[1]-a[1]).slice(0,8)
-        const palette = ['#AAFF00','#FF6B35','#4A9EFF','#FFB800','#A855F7','#00D1A0','#66cc00','#cc5500']
+        const palette = ['#2bb6a0','#FF6B35','#4A9EFF','#FFB800','#A855F7','#00D1A0','#1d8577','#cc5500']
         this.charts['industryDoughnut'] = new Chart(idEl, {
           type: 'doughnut',
           data: {
@@ -1744,10 +2204,103 @@ function app() {
       } catch(e) { this.myActivity = { posts: [], totals: {} } }
     },
 
-    get myActivityFiltered() {
-      if (this.activityPlatform === 'all') return this.myActivity.posts || []
-      return (this.myActivity.posts || []).filter(p => p._platform === this.activityPlatform)
+    _weekStart(d) {
+      const dt = new Date(d)
+      const day = (dt.getDay() + 6) % 7  // Monday = 0
+      dt.setDate(dt.getDate() - day)
+      dt.setHours(0, 0, 0, 0)
+      return dt
     },
+
+    inTimeRange(dateStr, range) {
+      if (range === 'all') return true
+      if (!dateStr) return false
+      const d = new Date(dateStr + 'T12:00:00')
+      const now = new Date()
+      const thisWeekStart = this._weekStart(now)
+      if (range === 'this_week') return d >= thisWeekStart
+      if (range === 'last_week') {
+        const lastWeekStart = new Date(thisWeekStart); lastWeekStart.setDate(lastWeekStart.getDate() - 7)
+        return d >= lastWeekStart && d < thisWeekStart
+      }
+      if (range === 'this_month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+      if (range === 'last_month') {
+        const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()
+      }
+      return true
+    },
+
+    get myActivityFiltered() {
+      return (this.myActivity.posts || []).filter(p => {
+        if (this.activityPlatform !== 'all' && p._platform !== this.activityPlatform) return false
+        if (this.activityType !== 'all' && (p.type || 'post') !== this.activityType) return false
+        return this.inTimeRange(p.date, this.activityTime)
+      })
+    },
+
+    _progressRow(label, rows) {
+      return {
+        label,
+        posts:    rows.filter(p => (p.type || 'post') === 'post').length,
+        comments: rows.filter(p => p.type === 'comment').length,
+        views:    rows.reduce((s, p) => s + (p.views  || 0), 0),
+        likes:    rows.reduce((s, p) => s + (p.likes  || 0), 0),
+      }
+    },
+
+    get activityProgress() {
+      const posts = this.myActivity.posts || []
+      const now = new Date()
+      const weeks = [], months = []
+      for (let i = 0; i < 6; i++) {
+        const start = this._weekStart(now); start.setDate(start.getDate() - 7 * i)
+        const end = new Date(start); end.setDate(end.getDate() + 7)
+        const rows = posts.filter(p => {
+          if (!p.date) return false
+          const d = new Date(p.date + 'T12:00:00')
+          return d >= start && d < end
+        })
+        const label = i === 0 ? 'This week' : i === 1 ? 'Last week'
+          : start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '–' + new Date(end - 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        weeks.push(this._progressRow(label, rows))
+      }
+      for (let i = 0; i < 6; i++) {
+        const m = new Date(now.getFullYear(), now.getMonth() - i, 1)
+        const rows = posts.filter(p => {
+          if (!p.date) return false
+          const d = new Date(p.date + 'T12:00:00')
+          return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear()
+        })
+        months.push(this._progressRow(m.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), rows))
+      }
+      return { weeks, months }
+    },
+
+    _perfAggregate(key) {
+      const grouped = {}
+      for (const p of this.myActivity.posts || []) {
+        const val = (p[key] || '').trim()
+        if (!val) continue
+        if (!grouped[val]) grouped[val] = { count: 0, total_views: 0, total_eng: 0, posts_with_views: 0 }
+        grouped[val].count++
+        const v = Number(p.views) || 0
+        if (v > 0) {
+          grouped[val].total_views += v
+          grouped[val].total_eng += (Number(p.likes) || 0) + (Number(p.replies) || 0) + (Number(p.retweets) || 0)
+          grouped[val].posts_with_views++
+        }
+      }
+      return Object.entries(grouped).map(([label, d]) => ({
+        label,
+        count: d.count,
+        avg_views: d.posts_with_views ? Math.round(d.total_views / d.posts_with_views) : 0,
+        eng_rate: d.total_views > 0 ? (d.total_eng / d.total_views * 100) : 0,
+      })).sort((a, b) => b.avg_views - a.avg_views)
+    },
+
+    get topicPerf()     { return this._perfAggregate('topic') },
+    get painPointPerf() { return this._perfAggregate('pain_point') },
 
     async loadTopics() {
       try {
@@ -1761,6 +2314,7 @@ function app() {
         const res = await fetch('/api/intel')
         this.intel = await res.json()
         this.populateIntelAnswers()
+        this.applyStoredIntelAnswers()
         this.buildIndustryBubbles()
       } catch(e) { this.intel = {} }
     },
@@ -1781,6 +2335,7 @@ function app() {
     },
 
     async markGoalDone(key, value) {
+      if (this.guardWrite()) return
       this.goalsToday[key] = value
       try {
         await fetch('/api/goals/complete', {
@@ -1792,6 +2347,7 @@ function app() {
     },
 
     async saveInsight(idx, value) {
+      if (!this.writesEnabled) return
       try {
         await fetch('/api/goals/complete', {
           method: 'POST',
@@ -1809,7 +2365,7 @@ function app() {
     },
 
     async submitGenerate() {
-      if (this.isVercel) return
+      if (this.isVercel) { this.toast('Lead generation runs scripts on your Mac — open the app locally', 'warn'); return }
       try {
         await fetch('/api/generate', {
           method: 'POST',
@@ -1870,6 +2426,38 @@ function app() {
         })
     },
 
+    async runIntelSearch(cat) {
+      if (cat.running) return
+      cat.running = true
+      this.toast('Researching ' + cat.title + ' — takes about a minute')
+      try {
+        const res = await fetch('/api/intel/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: cat.id, questions: cat.questions.map(q => q.question) }),
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.error || 'Research failed', 'warn'); cat.running = false; return }
+        data.answers.forEach((a, i) => { if (cat.questions[i]) cat.questions[i].answer = a.answer })
+        cat.lastRun = data.date
+        cat.open = true
+        this.toast('Research complete — ' + cat.title + ' ✓')
+      } catch(e) { this.toast('Research failed — check connection and try again', 'warn') }
+      cat.running = false
+    },
+
+    applyStoredIntelAnswers() {
+      const stored = this.intel.stored_answers || {}
+      for (const cat of this.intelCategories) {
+        const s = stored[cat.id]
+        if (!s || !s.answers) continue
+        cat.lastRun = s.date || ''
+        s.answers.forEach((a, i) => {
+          if (cat.questions[i] && a.answer) cat.questions[i].answer = a.answer
+        })
+      }
+    },
+
     populateIntelAnswers() {
       const io = this.intel.industry_opportunity || {}
       const py = this.intel.icp_psychology || {}
@@ -1899,7 +2487,7 @@ function app() {
 
     async refreshAll() {
       this.loading = true
-      await Promise.all([this.loadAnalytics(), this.loadLeads(this.leadsPage), this.loadEngagements(), this.loadIntel()])
+      await Promise.all([this.loadAnalytics(), this.loadLeads(this.leadsPage), this.loadEngagements(), this.loadIntel(), this.loadFocus()])
       this.loading = false
     },
 
@@ -1912,8 +2500,8 @@ function app() {
         this.drawer.notes = lead.notes || ''
         this.drawer.open = true
         this.showEditLinks = false
-        this.editLinks = { linkedin_url: lead.linkedin_url || '', x_url: lead.x_url || '' }
-        this.quickLog = { action_type: 'comment', copy_used: '' }
+        this.editLinks = { linkedin_url: lead.linkedin_url || '', x_url: lead.x_url || '', email: lead.email || '' }
+        this.quickLog = { action_type: 'comment', copy_used: '', platform: lead.linkedin_url ? 'linkedin' : (lead.x_url ? 'x' : 'linkedin') }
       } catch(e) {}
     },
 
@@ -1927,6 +2515,7 @@ function app() {
         this.editLinks = {
           linkedin_url: this.drawer.lead?.linkedin_url || '',
           x_url: this.drawer.lead?.x_url || '',
+          email: this.drawer.lead?.email || '',
         }
       }
       this.showEditLinks = !this.showEditLinks
@@ -1934,6 +2523,7 @@ function app() {
 
     async saveEditLinks() {
       if (!this.drawer.lead) return
+      if (this.guardWrite()) return
       try {
         await fetch('/api/leads/' + encodeURIComponent(this.drawer.lead.name), {
           method: 'PATCH',
@@ -1951,6 +2541,7 @@ function app() {
     },
 
     async updateLeadStatus(name, status) {
+      if (this.guardWrite()) return
       try {
         await fetch('/api/leads/' + encodeURIComponent(name), {
           method: 'PATCH',
@@ -1960,12 +2551,15 @@ function app() {
         if (this.drawer.lead) this.drawer.lead.status = status
         const lead = this.leads.find(l => l.name === name)
         if (lead) lead.status = status
+        this.toast('Status → ' + status + ' ✓')
         this.loadAnalytics()
-      } catch(e) {}
+        this.loadFocus()
+      } catch(e) { this.toast('Failed to update status', 'warn') }
     },
 
     async saveNotes() {
-      if (!this.drawer.lead || this.isVercel) return
+      if (!this.drawer.lead) return
+      if (this.guardWrite()) return
       try {
         await fetch('/api/leads/' + encodeURIComponent(this.drawer.lead.name), {
           method: 'PATCH',
@@ -1976,40 +2570,54 @@ function app() {
     },
 
     async logAction() {
-      if (!this.drawer.lead || this.isVercel) return
+      if (!this.drawer.lead) return
+      if (this.guardWrite()) return
+      const action = this.quickLog.action_type
       try {
         await fetch('/api/engagements', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             lead_name: this.drawer.lead.name,
-            platform: 'linkedin',
-            action_type: this.quickLog.action_type,
+            platform: this.quickLog.platform,
+            action_type: action,
             copy_used: this.quickLog.copy_used,
             executed: true,
             date: new Date().toISOString().slice(0,10),
             status: 'completed',
           }),
         })
+        this.toast(this.actionLabel(action) + ' — ' + this.drawer.lead.name + ' ✓')
+        if (action === 'comment' || action === 'reply') {
+          this.markGoalDone('comments_count', (this.goalsToday.comments_count || 0) + 1)
+        }
         await this.openLead(this.drawer.lead.name)
         this.loadAnalytics()
+        this.loadFocus()
+        this.loadLeads(this.leadsPage)
         this.quickLog.copy_used = ''
-      } catch(e) {}
+      } catch(e) { this.toast('Failed to log action', 'warn') }
     },
 
     async submitNewLog() {
-      if (!this.newLog.lead_name || this.isVercel) return
+      if (!this.newLog.lead_name) return
+      if (this.guardWrite()) return
       try {
         await fetch('/api/engagements', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...this.newLog, executed: true, date: new Date().toISOString().slice(0,10) }),
         })
+        this.toast(this.actionLabel(this.newLog.action_type) + ' — ' + this.newLog.lead_name + ' ✓')
+        if (this.newLog.action_type === 'comment' || this.newLog.action_type === 'reply') {
+          this.markGoalDone('comments_count', (this.goalsToday.comments_count || 0) + 1)
+        }
         this.showLogModal = false
         this.newLog = { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' }
         this.loadEngagements()
         this.loadAnalytics()
-      } catch(e) {}
+        this.loadFocus()
+      } catch(e) { this.toast('Failed to log action', 'warn') }
     },
 
     openAddPost() {
@@ -2027,26 +2635,81 @@ function app() {
       } catch(e) { this.leadSearchResults = [] }
     },
 
-    async submitAddPost() {
+    async createLeadInline() {
+      const name = (this.newPost.associated_lead || '').trim()
+      if (!name) return
+      if (this.guardWrite()) return
       try {
-        await fetch('/api/my-activity', {
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, source: 'from_post' }),
+        })
+        if (!res.ok) { this.toast('Failed to create lead', 'warn'); return }
+        this.leadSearchResults = []
+        this.toast('Lead created — ' + name + ' ✓')
+        this.loadLeads(1)
+      } catch(e) { this.toast('Failed to create lead', 'warn') }
+    },
+
+    async submitAddPost() {
+      if (this.guardWrite()) return
+      try {
+        const res = await fetch('/api/my-activity', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(this.newPost),
         })
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}))
+          this.toast(data.error || 'Failed to save post', 'warn')
+          return
+        }
         this.showAddPostModal = false
+        this.toast('Post saved ✓')
         await this.loadMyActivity()
-      } catch(e) {}
+      } catch(e) { this.toast('Failed to save post', 'warn') }
     },
 
     openAddLead() {
-      this.newLead = { name: '', company: '', title: '', industry: '', tier: '', linkedin_url: '', x_url: '', region: 'US', source: 'manual', notes: '' }
+      this.newLead = { name: '', company: '', title: '', industry: '', tier: '', linkedin_url: '', x_url: '', email: '', region: 'US', source: 'manual', notes: '' }
       this.addLeadError = ''
+      this.importUrl = ''
+      this.importError = ''
       this.showAddLeadModal = true
+    },
+
+    async importFromLinkedIn() {
+      this.importError = ''
+      const url = (this.importUrl || '').trim()
+      if (!url) { this.importError = 'Paste a LinkedIn profile URL first.'; return }
+      if (this.isVercel) { this.importError = 'Import runs on your Mac (uses Apify). Open the app locally.'; return }
+      this.importing = true
+      try {
+        const res = await fetch('/api/leads/from-linkedin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        })
+        const data = await res.json()
+        if (!res.ok) { this.importError = data.error || 'Import failed.'; this.importing = false; return }
+        this.showAddLeadModal = false
+        this.importUrl = ''
+        if (data.duplicate) {
+          this.toast('Already in your pipeline — opening ' + data.lead.name)
+        } else {
+          this.toast('Lead imported — ' + data.lead.name + ' ✓')
+          this.loadLeads(1)
+          this.loadAnalytics()
+        }
+        this.openLead(data.lead.name)
+      } catch(e) { this.importError = 'Import failed — is the app running locally?' }
+      this.importing = false
     },
 
     async submitAddLead() {
       this.addLeadError = ''
+      if (this.guardWrite()) { this.addLeadError = 'Read-only on Vercel. Run locally to save.'; return }
       if (!this.newLead.name.trim()) { this.addLeadError = 'Name is required.'; return }
       try {
         const res = await fetch('/api/leads', {
@@ -2056,6 +2719,7 @@ function app() {
         })
         if (!res.ok) { this.addLeadError = 'Failed to save lead.'; return }
         this.showAddLeadModal = false
+        this.toast('Lead added — ' + this.newLead.name + ' ✓')
         await this.loadLeads(1)
         await this.loadAnalytics()
       } catch(e) { this.addLeadError = 'Error saving lead.' }
@@ -2066,10 +2730,10 @@ function app() {
       try {
         const res = await fetch('/api/social/topics?refresh=' + this.socialRefreshCount)
         const data = await res.json()
-        this.socialTopics = data.topics || []
+        this.socialTopics = [...this.generatedTopics, ...(data.topics || [])]
         this.socialContext = data.context || {}
       } catch(e) {
-        this.socialTopics = []
+        this.socialTopics = [...this.generatedTopics]
       }
       this.socialLoading = false
     },
@@ -2079,21 +2743,76 @@ function app() {
       this.loadSocialTopics()
     },
 
-    copyHook(topic) {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(topic.hook).catch(() => {})
-      }
-      this.copiedId = topic.id
-      setTimeout(() => { if (this.copiedId === topic.id) this.copiedId = null }, 2000)
+    async loadLiked() {
+      try {
+        const res = await fetch('/api/social/liked')
+        this.likedContents = (await res.json()).map(p => p.content)
+      } catch(e) { this.likedContents = [] }
     },
 
-    useThisTopic(topic) {
+    isLiked(content) {
+      return this.likedContents.includes(content)
+    },
+
+    async heartPost(platform, content) {
+      if (this.guardWrite()) return
+      try {
+        const res = await fetch('/api/social/like', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ platform, content }),
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.error || 'Failed to save', 'warn'); return }
+        if (data.liked) {
+          this.likedContents.push(content)
+          this.toast('♥ Learned — future posts will lean into this style')
+        } else {
+          this.likedContents = this.likedContents.filter(c => c !== content)
+          this.toast('Unhearted')
+        }
+      } catch(e) { this.toast('Failed to save', 'warn') }
+    },
+
+    copyText(key, text) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).catch(() => {})
+      }
+      this.copiedId = key
+      setTimeout(() => { if (this.copiedId === key) this.copiedId = null }, 2000)
+    },
+
+    postFromTopic(platform, content) {
       this.newPost = Object.assign({}, this.newPost, {
-        platform: topic.platform,
+        platform,
         type: 'post',
-        content_preview: topic.hook,
+        content_preview: content,
+        date: new Date().toISOString().slice(0,10),
       })
       this.showAddPostModal = true
+    },
+
+    async generateFromThought() {
+      const thought = (this.thoughtInput || '').trim()
+      if (!thought) { this.genError = 'Type a thought first.'; return }
+      this.genError = ''
+      this.genLoading = true
+      try {
+        const res = await fetch('/api/social/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ thought }),
+        })
+        const data = await res.json()
+        if (!res.ok) { this.genError = data.error || 'Generation failed.'; this.genLoading = false; return }
+        this.generatedTopics.unshift(data)
+        this.socialTopics = [...this.generatedTopics, ...this.socialTopics.filter(t => t.archetype !== 'generated')]
+        this.thoughtInput = ''
+        this.toast('Posts generated from your thought ✓')
+      } catch(e) {
+        this.genError = 'Generation failed — is the app running locally with an internet connection?'
+      }
+      this.genLoading = false
     },
 
     actionLabel(type) {
