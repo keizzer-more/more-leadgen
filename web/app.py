@@ -12,66 +12,138 @@ DATA_DIR = PROJECT_ROOT / 'data'
 VERCEL = os.environ.get('VERCEL', '') != ''
 
 
-def load_leads():
-    with open(DATA_DIR / 'leads.json') as f:
-        return json.load(f)
+# ── Storage layer ────────────────────────────────────────────────────────
+# Local default: JSON files in data/. When Upstash Redis is configured
+# (Vercel dashboard → Storage → Upstash Redis, free tier), the cloud copy
+# becomes the shared source of truth so the DEPLOYED site can save too.
+# JSON is gzipped+base64'd per key, so even 5x the current pipeline fits
+# comfortably in the free tier.
 
-
-def save_leads(leads):
-    if VERCEL:
-        return
-    with open(DATA_DIR / 'leads.json', 'w') as f:
-        json.dump(leads, f, indent=2, ensure_ascii=False)
-
-
-def load_engagements():
+def _dotenv(name):
+    val = os.environ.get(name, '')
+    if val:
+        return val
     try:
-        with open(DATA_DIR / 'engagement-log.json') as f:
+        with open(PROJECT_ROOT / '.env') as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith(name + '='):
+                    return line.split('=', 1)[1].strip().strip('"').strip("'")
+    except Exception:
+        pass
+    return ''
+
+
+REDIS_URL   = _dotenv('KV_REST_API_URL') or _dotenv('UPSTASH_REDIS_REST_URL')
+REDIS_TOKEN = _dotenv('KV_REST_API_TOKEN') or _dotenv('UPSTASH_REDIS_REST_TOKEN')
+CLOUD = bool(REDIS_URL and REDIS_TOKEN)
+
+STORE_FILES = {
+    'leads':         ('leads.json', 'list'),
+    'engagements':   ('engagement-log.json', 'list'),
+    'goals':         ('goals.json', 'dict'),
+    'manual_posts':  ('manual-posts.json', 'list'),
+    'liked_posts':   ('liked-posts.json', 'list'),
+    'intel_answers': ('intel-answers.json', 'dict'),
+}
+
+
+def _redis(command):
+    import urllib.request
+    req = urllib.request.Request(
+        REDIS_URL,
+        data=json.dumps(command).encode(),
+        headers={'Authorization': 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'application/json'},
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read()).get('result')
+
+
+def _cloud_get(name):
+    import gzip, base64
+    raw = _redis(['GET', 'mlg:' + name])
+    if raw is None:
+        return None
+    return json.loads(gzip.decompress(base64.b64decode(raw)))
+
+
+def _cloud_set(name, data):
+    import gzip, base64
+    raw = base64.b64encode(gzip.compress(json.dumps(data, ensure_ascii=False).encode())).decode()
+    _redis(['SET', 'mlg:' + name, raw])
+
+
+def _file_load(name):
+    fname, kind = STORE_FILES[name]
+    try:
+        with open(DATA_DIR / fname) as f:
             return json.load(f)
     except Exception:
-        return []
+        return [] if kind == 'list' else {}
 
 
-def save_engagements(eng):
-    if VERCEL:
-        return
-    with open(DATA_DIR / 'engagement-log.json', 'w') as f:
-        json.dump(eng, f, indent=2, ensure_ascii=False)
+def _file_save(name, data):
+    fname, _ = STORE_FILES[name]
+    with open(DATA_DIR / fname, 'w') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def load_goals():
-    goals_path = DATA_DIR / 'goals.json'
-    try:
-        with open(goals_path) as f:
-            return json.load(f)
-    except Exception:
-        return {}
+def load_store(name):
+    if CLOUD:
+        try:
+            data = _cloud_get(name)
+            if data is not None:
+                return data
+        except Exception:
+            return _file_load(name)  # cloud unreachable → serve file snapshot
+        data = _file_load(name)
+        try:
+            _cloud_set(name, data)   # first read: seed cloud from files
+        except Exception:
+            pass
+        return data
+    return _file_load(name)
 
 
-def save_goals(goals):
-    if VERCEL:
-        return
-    with open(DATA_DIR / 'goals.json', 'w') as f:
-        json.dump(goals, f, indent=2, ensure_ascii=False)
+def save_store(name, data):
+    cloud_err = None
+    if CLOUD:
+        try:
+            _cloud_set(name, data)
+        except Exception as e:
+            cloud_err = e
+    if not VERCEL:
+        _file_save(name, data)   # local file save always succeeds; sync reconciles cloud later
+    elif cloud_err:
+        raise cloud_err          # on Vercel there is no file fallback — surface the failure
+
+
+def load_leads():        return load_store('leads')
+def save_leads(x):       save_store('leads', x)
+def load_engagements():  return load_store('engagements')
+def save_engagements(x): save_store('engagements', x)
+def load_goals():        return load_store('goals')
+def save_goals(x):       save_store('goals', x)
 
 
 def clean_name(s):
     return re.sub(r'[‏​ ‎]', '', s or '').strip()
 
 
-def load_manual_posts():
+STATUS_ORDER = {'priority': 0, 'warm': 1, 'engaged': 2, 'following': 3, 'new': 4, 'converted': 5, 'skipped': 6}
+
+
+def days_since(lead, today=None):
+    today = today or date.today()
+    ref = lead.get('last_touch') or lead.get('date_found') or ''
     try:
-        with open(DATA_DIR / 'manual-posts.json') as f:
-            return json.load(f)
+        return (today - date.fromisoformat(ref[:10])).days
     except Exception:
-        return []
+        return None
 
 
-def save_manual_posts(posts):
-    if VERCEL:
-        return
-    with open(DATA_DIR / 'manual-posts.json', 'w') as f:
-        json.dump(posts, f, indent=2, ensure_ascii=False)
+def load_manual_posts():  return load_store('manual_posts')
+def save_manual_posts(x): save_store('manual_posts', x)
 
 
 def load_topics():
@@ -93,6 +165,92 @@ def add_cors(response):
 @app.route('/')
 def index():
     return render_template('index.html')
+
+
+@app.route('/api/config')
+def get_config():
+    return jsonify({
+        'vercel':         VERCEL,
+        'cloud':          CLOUD,
+        'writes_enabled': (not VERCEL) or CLOUD,
+    })
+
+
+@app.route('/api/sync/agent-data', methods=['POST'])
+def sync_agent_data():
+    """Merge agent-written local JSON files into the cloud store (local only).
+    Cloud wins for fields edited in the UI; file-only leads get added; logs union."""
+    if VERCEL:
+        return jsonify({'error': 'Local only'}), 403
+    if not CLOUD:
+        return jsonify({'synced': False, 'reason': 'cloud storage not configured'})
+
+    def lead_key(l):
+        li = (l.get('linkedin_url') or '').strip().lower()
+        if li:
+            return 'li:' + li
+        x = (l.get('x_handle') or l.get('x_url') or '').strip().lower()
+        if x:
+            return 'x:' + x
+        return 'name:' + clean_name(l.get('name', '')).lower()
+
+    try:
+        cloud_leads = _cloud_get('leads')
+        cloud_engs  = _cloud_get('engagements')
+        cloud_posts = _cloud_get('manual_posts')
+    except Exception:
+        return jsonify({'synced': False, 'reason': 'cloud unreachable'}), 502
+
+    file_leads = _file_load('leads')
+    file_engs  = _file_load('engagements')
+    file_posts = _file_load('manual_posts')
+
+    # Leads: files contribute new discoveries, cloud wins on shared leads (UI edits)
+    merged = {}
+    for l in file_leads:
+        merged[lead_key(l)] = dict(l)
+    file_keys = set(merged.keys())
+    for l in (cloud_leads or []):
+        k = lead_key(l)
+        if k in merged:
+            merged[k].update({kk: vv for kk, vv in l.items() if kk != 'days_since_touch'})
+        else:
+            merged[k] = {kk: vv for kk, vv in l.items() if kk != 'days_since_touch'}
+    merged_leads = list(merged.values())
+    new_from_files = len(file_keys - {lead_key(l) for l in (cloud_leads or [])})
+
+    # Engagements + manual posts: union, cloud order first
+    def union(cloud_list, file_list, keyfn):
+        seen, out = set(), []
+        for item in (cloud_list or []) + (file_list or []):
+            k = keyfn(item)
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append(item)
+        return out
+
+    merged_engs = union(cloud_engs, file_engs,
+        lambda e: (e.get('date'), clean_name(e.get('lead_name', '')), e.get('action_type'), e.get('platform'), e.get('copy_used')))
+    merged_posts = union(cloud_posts, file_posts,
+        lambda p: (p.get('date'), p.get('_platform'), p.get('content_preview')))
+
+    try:
+        _cloud_set('leads', merged_leads)
+        _cloud_set('engagements', merged_engs)
+        _cloud_set('manual_posts', merged_posts)
+    except Exception:
+        return jsonify({'synced': False, 'reason': 'cloud write failed'}), 502
+    _file_save('leads', merged_leads)
+    _file_save('engagements', merged_engs)
+    _file_save('manual_posts', merged_posts)
+
+    return jsonify({
+        'synced': True,
+        'leads_total': len(merged_leads),
+        'new_leads_from_files': new_from_files,
+        'engagements_total': len(merged_engs),
+    })
 
 
 @app.route('/api/leads/batches')
@@ -134,7 +292,6 @@ def get_leads():
             if q in (clean_name(l.get('name', '')) + ' ' + (l.get('company', '') or '')).lower()
         ]
 
-    STATUS_ORDER = {'priority': 0, 'warm': 1, 'engaged': 2, 'following': 3, 'new': 4, 'skipped': 5}
     if sort_by == 'status':
         filtered.sort(key=lambda l: STATUS_ORDER.get(l.get('status', 'new'), 9))
     elif sort_by == 'name':
@@ -143,13 +300,17 @@ def get_leads():
         filtered.sort(key=lambda l: l.get('date_found', ''), reverse=True)
     elif sort_by == 'tier':
         filtered.sort(key=lambda l: l.get('tier') or 99)
+    elif sort_by == 'stale':
+        filtered.sort(key=lambda l: -(days_since(l) if days_since(l) is not None else -1))
 
     total = len(filtered)
     start = (page - 1) * per_page
     page_leads = filtered[start:start + per_page]
 
+    today = date.today()
     for l in page_leads:
         l['name'] = clean_name(l.get('name', ''))
+        l['days_since_touch'] = days_since(l, today)
 
     return jsonify({
         'leads': page_leads,
@@ -162,30 +323,30 @@ def get_leads():
 
 @app.route('/api/leads/sync-sheets', methods=['POST'])
 def sync_leads_from_sheets():
-    if VERCEL:
-        return jsonify({'error': 'Local only'}), 403
-
-    service_account_file = os.environ.get('GOOGLE_SERVICE_ACCOUNT_FILE', '')
-    if not service_account_file:
-        return jsonify({'error': 'GOOGLE_SERVICE_ACCOUNT_FILE not set'}), 500
-
     try:
-        import google.auth
         from google.oauth2 import service_account
         from googleapiclient.discovery import build
     except ImportError:
         return jsonify({'error': 'google-auth packages not installed'}), 500
 
-    try:
-        sheets_config_path = PROJECT_ROOT / 'config' / 'sheets-config.json'
-        with open(sheets_config_path) as f:
-            sheets_config = json.load(f)
-        spreadsheet_id = sheets_config.get('spreadsheet_id') or sheets_config.get('leads_spreadsheet_id', '')
-    except Exception:
-        return jsonify({'error': 'Could not read sheets-config.json'}), 500
-
     scopes = ['https://www.googleapis.com/auth/spreadsheets.readonly']
-    creds = service_account.Credentials.from_service_account_file(service_account_file, scopes=scopes)
+
+    # Prefer JSON blob from env (works on Vercel), fall back to file path (local)
+    sa_json = _dotenv('GOOGLE_SERVICE_ACCOUNT_JSON')
+    sa_file = _dotenv('GOOGLE_SERVICE_ACCOUNT_FILE')
+    if sa_json:
+        import tempfile
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as tmp:
+            tmp.write(sa_json)
+            tmp_path = tmp.name
+        creds = service_account.Credentials.from_service_account_file(tmp_path, scopes=scopes)
+        os.unlink(tmp_path)
+    elif sa_file:
+        creds = service_account.Credentials.from_service_account_file(sa_file, scopes=scopes)
+    else:
+        return jsonify({'error': 'No Google credentials — set GOOGLE_SERVICE_ACCOUNT_JSON in Vercel env vars'}), 500
+
+    spreadsheet_id = '1lmKI0lBSugx55oMherybjUlr_v_DpQ1Yaa-9CXYw3lE'
     service = build('sheets', 'v4', credentials=creds)
 
     result = service.spreadsheets().values().get(
@@ -266,13 +427,15 @@ def get_lead(raw_name):
 
 @app.route('/api/leads/<path:raw_name>', methods=['PATCH'])
 def update_lead(raw_name):
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
     leads = load_leads()
     name  = clean_name(raw_name)
     idx   = next((i for i, l in enumerate(leads) if clean_name(l.get('name', '')) == name), None)
     if idx is None:
         return jsonify({'error': 'Not found'}), 404
     data = request.json or {}
-    for field in ('status', 'notes', 'last_touch', 'linkedin_url', 'x_url'):
+    for field in ('status', 'notes', 'last_touch', 'linkedin_url', 'x_url', 'email'):
         if field in data:
             leads[idx][field] = data[field]
     save_leads(leads)
@@ -300,8 +463,13 @@ def get_engagements():
     return jsonify(engs)
 
 
+READ_ONLY_ERROR = {'error': 'Read-only on Vercel. Run the app locally to save changes.'}
+
+
 @app.route('/api/engagements', methods=['POST'])
 def add_engagement():
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
     engs = load_engagements()
     data = request.json or {}
     entry = {
@@ -317,7 +485,67 @@ def add_engagement():
     }
     engs.append(entry)
     save_engagements(engs)
-    return jsonify(entry), 201
+
+    # Auto-maintain the lead record: last_touch always, status bump if still 'new'
+    updated_status = None
+    lead_name = clean_name(entry['lead_name'])
+    if lead_name:
+        leads = load_leads()
+        idx = next((i for i, l in enumerate(leads) if clean_name(l.get('name', '')) == lead_name), None)
+        if idx is not None:
+            leads[idx]['last_touch'] = entry['date']
+            if leads[idx].get('status', 'new') == 'new':
+                action = entry['action_type']
+                if action in ('comment', 'reply', 'dm', 'linkedin_connect'):
+                    leads[idx]['status'] = 'engaged'
+                elif action in ('follow', 'like'):
+                    leads[idx]['status'] = 'following'
+                updated_status = leads[idx]['status'] if leads[idx]['status'] != 'new' else None
+            save_leads(leads)
+
+    result = dict(entry)
+    if updated_status:
+        result['lead_status_updated'] = updated_status
+    return jsonify(result), 201
+
+
+@app.route('/api/focus')
+def get_focus():
+    """Today's Focus: the leads most worth touching right now.
+    Active-pipeline leads (warm > priority > engaged > following) ranked by staleness,
+    plus a few untouched Tier 1 'new' leads to keep top of funnel moving."""
+    leads = load_leads()
+    today = date.today()
+    FOCUS_ORDER = {'warm': 0, 'priority': 1, 'engaged': 2, 'following': 3}
+
+    active = []
+    for l in leads:
+        if l.get('status') in FOCUS_ORDER:
+            d = days_since(l, today)
+            if d is None or d >= 3:  # untouched in 3+ days (or unknown)
+                item = dict(l)
+                item['name'] = clean_name(item.get('name', ''))
+                item['days_since_touch'] = d if d is not None else 999
+                active.append(item)
+
+    active.sort(key=lambda l: (FOCUS_ORDER.get(l['status'], 9), -l['days_since_touch'], -(2 - min(l.get('tier') or 3, 3))))
+    queue = active[:8]
+
+    # Fresh Tier 1 leads never touched — keep discovery flowing
+    fresh = []
+    for l in leads:
+        if l.get('status') == 'new' and (l.get('tier') or 3) == 1 and l.get('linkedin_url'):
+            item = dict(l)
+            item['name'] = clean_name(item.get('name', ''))
+            item['days_since_touch'] = days_since(l, today)
+            fresh.append(item)
+    fresh.sort(key=lambda l: l.get('date_found', ''), reverse=True)
+
+    return jsonify({
+        'queue': queue,
+        'fresh': fresh[:4],
+        'stale_count': len(active),
+    })
 
 
 @app.route('/api/analytics')
@@ -340,8 +568,16 @@ def get_analytics():
     for r in recent:
         r['lead_name'] = clean_name(r.get('lead_name', ''))
 
+    # Real week-over-week numbers
+    from datetime import timedelta
+    week_ago = (date.today() - timedelta(days=7)).isoformat()
+    found_this_week = sum(c for d, c in date_counts.items() if d >= week_ago)
+    engs_this_week  = sum(c for d, c in eng_by_date.items() if d and d >= week_ago)
+
     return jsonify({
         'totals': {
+            'found_this_week':   found_this_week,
+            'engs_this_week':    engs_this_week,
             'total':             len(leads),
             'priority':          status_counts.get('priority', 0),
             'new':               status_counts.get('new', 0),
@@ -415,17 +651,55 @@ def get_analytics_detailed():
             'tier':     dict(tier_dist),
         })
 
-    # Content performance: most recent file from data/analytics/
-    content_performance = None
+    # Content performance: flatten posts from analytics files + manual posts into one table
+    content_performance = []
+    seen_urls = set()
     analytics_dir = DATA_DIR / 'analytics'
     if analytics_dir.exists():
-        json_files = sorted(analytics_dir.glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
-        if json_files:
+        for jf in sorted(analytics_dir.glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True):
             try:
-                with open(json_files[0]) as f:
-                    content_performance = json.load(f)
+                with open(jf) as f:
+                    raw = json.load(f)
+                for platform in ('linkedin', 'x'):
+                    for p in raw.get(platform, []):
+                        url = p.get('url', '')
+                        if url and url in seen_urls:
+                            continue
+                        if url:
+                            seen_urls.add(url)
+                        content_performance.append({
+                            'date':            p.get('date', ''),
+                            'platform':        platform,
+                            'content_preview': p.get('content_preview', '') or p.get('content', ''),
+                            'reactions':       (p.get('likes', 0) or 0) + (p.get('replies', 0) or 0) + (p.get('retweets', 0) or 0),
+                            'url':             url,
+                        })
             except Exception:
-                content_performance = None
+                pass
+    for p in load_manual_posts():
+        url = p.get('url', '')
+        if url and url in seen_urls:
+            continue
+        content_performance.append({
+            'date':            p.get('date', ''),
+            'platform':        p.get('_platform', 'linkedin'),
+            'content_preview': p.get('content_preview', ''),
+            'reactions':       (p.get('likes', 0) or 0) + (p.get('replies', 0) or 0) + (p.get('retweets', 0) or 0),
+            'url':             url,
+        })
+    content_performance.sort(key=lambda p: p.get('date', ''), reverse=True)
+    content_performance = content_performance[:25]
+
+    # Data quality: % of key fields filled across all leads
+    QUALITY_FIELDS = ('company', 'title', 'industry', 'linkedin_url', 'region', 'notes', 'tier')
+    if leads:
+        filled = sum(
+            sum(1 for f in QUALITY_FIELDS if l.get(f) and str(l.get(f)).strip() and str(l.get(f)) != 'Unknown')
+            for l in leads
+        )
+        data_quality_score = round(filled / (len(leads) * len(QUALITY_FIELDS)) * 100)
+    else:
+        data_quality_score = 0
 
     # Source and tier breakdowns
     source_breakdown = dict(source_counts.most_common())
@@ -443,6 +717,7 @@ def get_analytics_detailed():
             'skipped':           status_counts.get('skipped', 0),
             'total_engagements': len(engs),
         },
+        'data_quality_score':  data_quality_score,
         'engagement_velocity': velocity,
         'source_breakdown':    source_breakdown,
         'tier_breakdown':      tier_breakdown,
@@ -528,6 +803,8 @@ def get_my_activity():
 
 @app.route('/api/my-activity', methods=['POST'])
 def add_my_activity():
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
     data = request.json or {}
     posts = load_manual_posts()
     entry = {
@@ -550,6 +827,8 @@ def add_my_activity():
 
 @app.route('/api/leads', methods=['POST'])
 def add_lead():
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
     leads = load_leads()
     data = request.json or {}
     entry = {
@@ -560,8 +839,9 @@ def add_lead():
         'tier':         data.get('tier', ''),
         'linkedin_url': data.get('linkedin_url', '').strip(),
         'x_url':        data.get('x_url', '').strip(),
+        'email':        data.get('email', '').strip(),
         'region':       data.get('region', ''),
-        'source':       'manual',
+        'source':       data.get('source', '').strip() or 'manual',
         'date_found':   datetime.now().strftime('%Y-%m-%d'),
         'status':       'new',
         'notes':        data.get('notes', '').strip(),
@@ -574,6 +854,159 @@ def add_lead():
     return jsonify(entry), 201
 
 
+INDUSTRY_LIST = [
+    'DTC / Ecommerce', 'Marketing Agencies', 'Finance / Accounting / CPA Firms',
+    'Licensing & Consumer Products', 'Professional Services', 'Healthcare Admin',
+    'Construction & Home Services', 'SaaS', 'Cannabis', 'Legal Firms',
+    'Real Estate', 'Insurance Agencies', 'AI Agencies / AI Consulting',
+    'Manufacturing', 'Logistics & Supply Chain', 'Education / Training Companies',
+    'Travel & Hospitality',
+]
+TIER_MAP_PY = {i: 1 for i in INDUSTRY_LIST[:6]}
+TIER_MAP_PY.update({i: 2 for i in INDUSTRY_LIST[6:12]})
+
+
+def _apify_google_search(query, timeout=90):
+    """Run apify google-search-scraper for one query, return organicResults list."""
+    import urllib.request, time as _time
+    apify_key = _dotenv('APIFY_API_KEY')
+    if not apify_key:
+        raise RuntimeError('APIFY_API_KEY not set')
+    base = 'https://api.apify.com/v2'
+    payload = json.dumps({'queries': query, 'resultsPerPage': 10, 'maxPagesPerQuery': 1}).encode()
+    req = urllib.request.Request(
+        f'{base}/acts/apify~google-search-scraper/runs?token={apify_key}',
+        data=payload, headers={'Content-Type': 'application/json'}, method='POST')
+    with urllib.request.urlopen(req, timeout=30) as r:
+        run = json.loads(r.read())['data']
+    run_id = run['id']
+    deadline = _time.time() + timeout
+    dataset_id = None
+    while _time.time() < deadline:
+        _time.sleep(4)
+        with urllib.request.urlopen(f'{base}/actor-runs/{run_id}?token={apify_key}', timeout=15) as r:
+            info = json.loads(r.read())['data']
+        if info['status'] == 'SUCCEEDED':
+            dataset_id = info['defaultDatasetId']
+            break
+        if info['status'] in ('FAILED', 'ABORTED', 'TIMED-OUT'):
+            raise RuntimeError('Apify run ' + info['status'])
+    if not dataset_id:
+        raise RuntimeError('Apify run timed out')
+    with urllib.request.urlopen(f'{base}/datasets/{dataset_id}/items?token={apify_key}&format=json', timeout=30) as r:
+        items = json.loads(r.read())
+    results = []
+    for item in items:
+        results.extend(item.get('organicResults', []))
+    return results
+
+
+def _classify_lead(name, title, company, bio):
+    """Optional: classify industry/tier/region with a quick Claude call. Fails silently."""
+    api_key = get_anthropic_key()
+    if not api_key:
+        return {}
+    import urllib.request
+    prompt = (
+        'Classify this professional into an industry category. Person: ' + name
+        + ' | Title: ' + title + ' | Company: ' + company + ' | Bio: ' + bio[:500]
+        + '\n\nPick industry from EXACTLY this list (or "Unknown"): ' + ', '.join(INDUSTRY_LIST)
+        + '\nGuess region from any location hints: US, UK, AU, CA, EU, or "" if unclear.'
+        + '\nReturn ONLY JSON: {"industry": "...", "region": "..."}'
+    )
+    try:
+        req = urllib.request.Request(
+            'https://api.anthropic.com/v1/messages',
+            data=json.dumps({'model': 'claude-haiku-4-5-20251001', 'max_tokens': 200,
+                             'messages': [{'role': 'user', 'content': prompt}]}).encode(),
+            headers={'Content-Type': 'application/json', 'x-api-key': api_key,
+                     'anthropic-version': '2023-06-01'})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            body = json.loads(resp.read())
+        text = body['content'][0]['text'].strip()
+        if text.startswith('```'):
+            text = re.sub(r'^```(json)?\s*|\s*```$', '', text)
+        return json.loads(text)
+    except Exception:
+        return {}
+
+
+@app.route('/api/leads/from-linkedin', methods=['POST'])
+def lead_from_linkedin():
+    """Paste a LinkedIn profile URL → scrape via Google → auto-save as lead."""
+    if VERCEL:
+        return jsonify({'error': 'LinkedIn import runs on your Mac (uses Apify). Open the app locally.'}), 403
+
+    data = request.json or {}
+    url = (data.get('url') or '').strip().split('?')[0].rstrip('/')
+    if 'linkedin.com/in/' not in url.lower():
+        return jsonify({'error': 'That does not look like a LinkedIn profile URL (needs linkedin.com/in/...).'}), 400
+
+    # Dedup first
+    leads = load_leads()
+    norm = url.lower().replace('https://', '').replace('http://', '').replace('www.', '')
+    for l in leads:
+        existing = (l.get('linkedin_url') or '').lower().replace('https://', '').replace('http://', '').replace('www.', '').rstrip('/')
+        if existing and existing == norm:
+            result = dict(l)
+            result['name'] = clean_name(result.get('name', ''))
+            return jsonify({'duplicate': True, 'lead': result})
+
+    slug = url.rstrip('/').split('/in/')[-1].split('/')[0]
+    try:
+        results = _apify_google_search('"linkedin.com/in/' + slug + '"')
+    except Exception as e:
+        return jsonify({'error': 'Scrape failed: ' + str(e)}), 502
+
+    # Find the result matching this profile
+    hit = None
+    for r in results:
+        if slug.lower() in (r.get('url') or '').lower():
+            hit = r
+            break
+    if hit is None and results:
+        hit = results[0]
+
+    name, title, company, bio = '', '', '', ''
+    if hit:
+        raw_title = (hit.get('title') or '').replace(' | LinkedIn', '').replace('| LinkedIn', '')
+        parts = [p.strip() for p in re.split(r'\s[-–—]\s', raw_title) if p.strip()]
+        if parts:
+            name = parts[0]
+        if len(parts) == 2:
+            title = parts[1]
+        elif len(parts) >= 3:
+            title, company = parts[1], parts[2]
+        bio = (hit.get('description') or '').strip()
+
+    if not name:
+        name = slug.replace('-', ' ').title()
+
+    extra = _classify_lead(name, title, company, bio)
+    industry = extra.get('industry', '') if extra.get('industry') != 'Unknown' else ''
+    tier = TIER_MAP_PY.get(industry, 3 if industry else '')
+
+    entry = {
+        'name':         name,
+        'company':      company,
+        'title':        title,
+        'industry':     industry or 'Unknown',
+        'tier':         tier,
+        'linkedin_url': url,
+        'x_url':        '',
+        'email':        '',
+        'region':       extra.get('region', ''),
+        'source':       'linkedin_import',
+        'date_found':   datetime.now().strftime('%Y-%m-%d'),
+        'status':       'new',
+        'notes':        bio,
+        'last_touch':   '',
+    }
+    leads.append(entry)
+    save_leads(leads)
+    return jsonify({'duplicate': False, 'lead': entry}), 201
+
+
 @app.route('/api/goals', methods=['GET'])
 def get_goals():
     return jsonify(load_goals())
@@ -581,6 +1014,8 @@ def get_goals():
 
 @app.route('/api/goals', methods=['PATCH'])
 def update_goals():
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
     goals = load_goals()
     data  = request.json or {}
     goals.update(data)
@@ -590,6 +1025,8 @@ def update_goals():
 
 @app.route('/api/goals/complete', methods=['POST'])
 def complete_goal():
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
     data     = request.json or {}
     key      = data.get('key', '')
     value    = data.get('value')
@@ -694,9 +1131,70 @@ def get_intel():
             'leads_with_x':        len([l for l in leads if l.get('x_url') or l.get('x_handle')]),
             'total_engagements':   len(engs),
         },
+        'stored_answers': load_store('intel_answers'),
         'last_updated':  datetime.now().strftime('%Y-%m-%d'),
         'system_status': 'partial — daily intelligence system not yet running',
     })
+
+
+@app.route('/api/intel/run', methods=['POST'])
+def run_intel_search():
+    """Live market research: Claude + web search answers a category's questions."""
+    data = request.json or {}
+    category = data.get('category', '')
+    questions = data.get('questions', [])
+    if not category or not questions:
+        return jsonify({'error': 'category and questions required'}), 400
+
+    api_key = get_anthropic_key()
+    if not api_key:
+        return jsonify({'error': 'ANTHROPIC_API_KEY not set. Add it to your .env, then restart.'}), 500
+
+    leads = load_leads()
+    industry_counts = Counter(l.get('industry', '') for l in leads if l.get('industry') and l.get('industry') != 'Unknown')
+    top_inds = ', '.join(f'{k} ({v})' for k, v in industry_counts.most_common(6))
+
+    prompt = (
+        "You are a sharp market research analyst for More (morestaffing.co), a staffing company placing global/offshore "
+        "talent with founders and COOs at growing companies (15-40 employees). Tier 1 industries: DTC/Ecommerce, Marketing "
+        "Agencies, Finance/Accounting/CPA firms, Licensing & Consumer Products, Professional Services, Healthcare Admin.\n"
+        "Current lead pipeline by industry: " + (top_inds or 'n/a') + ".\n\n"
+        "Answer each research question below with current, specific, actionable intelligence. Use web search for anything "
+        "requiring market data, trends, or competitor info. 2-4 sentences per answer. Concrete numbers and named examples "
+        "beat generalities. No fluff, no hedging.\n\nQuestions:\n"
+        + '\n'.join(f'{i+1}. {q}' for i, q in enumerate(questions))
+        + '\n\nReturn ONLY valid JSON, no markdown fences: {"answers": [{"question": "...", "answer": "..."}]} '
+        'with one entry per question, same order.'
+    )
+
+    import urllib.request
+    req = urllib.request.Request(
+        'https://api.anthropic.com/v1/messages',
+        data=json.dumps({
+            'model': 'claude-sonnet-4-5',
+            'max_tokens': 4000,
+            'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
+            'messages': [{'role': 'user', 'content': prompt}],
+        }).encode(),
+        headers={'Content-Type': 'application/json', 'x-api-key': api_key, 'anthropic-version': '2023-06-01'},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            body = json.loads(resp.read())
+        text = ''.join(b.get('text', '') for b in body.get('content', []) if b.get('type') == 'text').strip()
+        if text.startswith('```'):
+            text = re.sub(r'^```(json)?\s*|\s*```$', '', text)
+        start = text.find('{')
+        result = json.loads(text[start:]) if start >= 0 else {}
+        answers = result.get('answers', [])
+        if not answers:
+            return jsonify({'error': 'No answers returned — try again.'}), 500
+        store = load_store('intel_answers')
+        store[category] = {'date': datetime.now().strftime('%Y-%m-%d'), 'answers': answers}
+        save_store('intel_answers', store)
+        return jsonify({'category': category, 'date': store[category]['date'], 'answers': answers})
+    except Exception as e:
+        return jsonify({'error': 'Research run failed: ' + str(e)}), 500
 
 
 SOCIAL_TOPIC_BANK = [
@@ -708,6 +1206,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "I've watched founders run 6-round interview processes for roles they needed filled 3 months ago. Not because they're indecisive. Because every round reveals a new concern nobody named upfront. The real problem isn't the candidate — it's the absence of a defined bar.",
         "angle": "Normalize the shared frustration of endless hiring loops without making founders feel blamed.",
         "seed": "A defined hiring bar = a system. That's what a managed staffing model provides before the first interview happens.",
+        "li_post": "Watched a founder run a 6-round interview process for a role he needed filled 3 months ago.\n\nNot because he's indecisive. Because every round revealed a new concern nobody named upfront.\n\nRound 2 surfaced doubts about seniority. Round 4 raised comp questions that should have been settled on day one. Round 6 was a culture check nobody could define.\n\nThe candidate wasn't the problem. The absence of a defined bar was.\n\nBefore the next search, write down what a yes looks like. One page. Skills, level, comp range, who decides. Every interview after that is just checking against the page.\n\nHow many rounds does your current process actually need?",
+        "x_posts": [
+            "6 interview rounds isn't rigor. It's an undefined hiring bar wearing a process costume.",
+            "If every interview round reveals a new concern, the problem isn't the candidates. Nobody wrote down what a yes looks like.",
+            "Most hiring delays aren't a talent shortage. They're a decision shortage.",
+        ],
         "industries": ["all"], "pain_tags": ["hiring struggles"],
     },
     {
@@ -717,6 +1221,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "The ops hire made under pressure — because someone quit, or the team is drowning — is almost never the right ops hire. Urgency kills discernment. The candidate who 'seems fine' in a 45-minute call under pressure is rarely fine at month three.",
         "angle": "This is a felt truth for anyone who's made a reactive hire. Naming it positions you as someone who's been in the trenches.",
         "seed": "The fix is a pre-built talent bench, not faster interviewing. Sets up the idea of proactive pipeline before the pressure hits.",
+        "li_post": "The ops hire made under pressure is almost never the right ops hire.\n\nSomeone quits. The team is drowning. So the next candidate who 'seems fine' in a 45-minute call gets the offer.\n\nMonth three tells the truth. The role was never defined, the bar was urgency, and now you're managing a mismatch on top of the original gap.\n\nUrgency kills discernment. Every time.\n\nThe fix isn't interviewing faster. It's building the bench before the pressure hits. Knowing who you'd call before you need to call them.\n\nWhat's your plan for the day your best ops person resigns?",
+        "x_posts": [
+            "Urgent hires are almost always wrong hires. Urgency kills discernment.",
+            "The candidate who 'seems fine' in a 45-minute call under pressure is rarely fine at month three.",
+            "You don't need faster interviews. You need a bench built before someone quits.",
+        ],
         "industries": ["all"], "pain_tags": ["hiring struggles", "overhead costs"],
     },
     {
@@ -726,6 +1236,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "Every company breaks at the same place: ~15-40 employees. Revenue is up. Chaos is up faster. And the founder is doing three jobs they hired other people to do. It's not a people problem. It's a structure problem.",
         "angle": "Name the exact stage your ICP is in. When someone reads this and thinks 'that's us right now' — you've earned attention.",
         "seed": "Structure = ops layer. Plants the idea that a dedicated ops hire is the lever, not just working harder.",
+        "li_post": "Every company breaks at the same place. Somewhere between 15 and 40 people.\n\nRevenue is up. Chaos is up faster. The founder is doing three jobs they hired other people to do, and every process lives in someone's head.\n\nIt's not a people problem. It's a structure problem.\n\nAt that stage the highest-return hire isn't another seller or another builder. It's the person who owns the systems, the handoffs, the accountability. The ops layer.\n\nMost founders wait a year too long to build it because it doesn't feel like growth.\n\nWhere did things start breaking for you?",
+        "x_posts": [
+            "Every company breaks at the same place: 15 to 40 employees. Revenue up, chaos up faster.",
+            "If you're doing three jobs you hired other people to do, you don't have a people problem. You have a structure problem.",
+            "The hire that fixes chaos isn't another builder or seller. It's the one who owns the handoffs.",
+        ],
         "industries": ["all"], "pain_tags": ["team scaling", "overhead costs"],
     },
     {
@@ -735,6 +1251,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "I've heard 'they just didn't feel like a culture fit' knock out technically excellent candidates more times than I can count. Sometimes that instinct is right. More often, 'culture fit' is a placeholder for 'I don't know what I actually need.' Specificity beats vibes.",
         "angle": "Challenges a rarely-examined hiring shortcut. Shows intellectual honesty about founder blind spots without being preachy.",
         "seed": "Specificity about what you need = a defined role profile — step one of how MORE. approaches every search.",
+        "li_post": "'They just didn't feel like a culture fit.'\n\nHeard that line kill more technically excellent candidates than any skills gap ever did.\n\nSometimes the instinct is right. More often, culture fit is a placeholder for 'I don't know what I actually need from this role.'\n\nVibes feel like judgment. They're usually the absence of it.\n\nTry this on the next search: before any interview, write down three behaviors that make someone succeed on your team. Not values. Behaviors. Then interview for those.\n\nSpecificity beats vibes. What would your three be?",
+        "x_posts": [
+            "'Not a culture fit' usually means 'I never defined what I need.' Specificity beats vibes.",
+            "Culture fit rejections say more about the interviewer's clarity than the candidate's fit.",
+            "Write down 3 behaviors that predict success on your team. Interview for those. Everything else is vibes.",
+        ],
         "industries": ["all"], "pain_tags": ["hiring struggles"],
     },
     # ── INSIGHT ──────────────────────────────────────────────────────────
@@ -745,6 +1267,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "Most founders benchmark their hiring cost against the salary. The actual cost is usually 2-3x that: productivity drag on whoever's covering the gap, compounding decisions being deferred, and the hidden tax on every meeting that should be delegated. A 6-week open role isn't free — it's very expensive and invisible.",
         "angle": "Data-backed financial reframe. Shifts the 'hiring is expensive' objection to 'NOT hiring costs more.'",
         "seed": "Speed-to-hire becomes a financial priority. Makes a managed pipeline (faster closes) look like an ROI play.",
+        "li_post": "Most founders benchmark hiring cost against the salary. Wrong number.\n\nThe real cost of an open role is usually 2 to 3x that. Productivity drag on whoever's covering the gap. Decisions deferred because nobody owns them. The hidden tax on every meeting that should have been delegated.\n\nA 6-week vacancy isn't free. It's one of the most expensive line items you'll never see on a P&L.\n\nSpeed to hire isn't a recruiting metric. It's a financial one.\n\nWhat's the longest you've let a critical role sit open?",
+        "x_posts": [
+            "An open role isn't free. It's the most expensive line item that never shows up on your P&L.",
+            "Salary is not the cost of hiring. The 6 weeks the role sits empty is.",
+            "Speed to hire is a financial metric, not a recruiting one.",
+        ],
         "industries": ["all"], "pain_tags": ["overhead costs", "hiring struggles"],
     },
     {
@@ -754,6 +1282,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "Early-stage companies don't have an ops problem. They have a 'confusing an operator with a manager' problem. Operators run systems. Managers run people. Hire the operator first. Build the system. Then hire the manager to run the team within it. Flip the order and you hire a manager before there's anything to manage.",
         "angle": "A non-obvious distinction that makes founders rethink which hire they actually need next.",
         "seed": "MORE. places both operator and manager talent — but it starts with a diagnostic conversation about what you actually need.",
+        "li_post": "Early-stage companies don't have an ops problem. They have a 'confusing an operator with a manager' problem.\n\nOperators run systems. Managers run people.\n\nHire the operator first. Let them build the machine. The processes, the handoffs, the reporting. Then hire the manager to run the team inside it.\n\nFlip the order and you get a manager with nothing to manage, inventing meetings to feel useful while the founder still owns every system.\n\nWhich one does your next hire actually need to be?",
+        "x_posts": [
+            "Operators run systems. Managers run people. Hire the operator first or the manager has nothing to manage.",
+            "Most 'we need a COO' conversations are actually 'we need one great operator' conversations.",
+            "A manager hired before the systems exist will invent meetings to feel useful.",
+        ],
         "industries": ["DTC / Ecommerce", "Marketing Agencies", "SaaS", "Professional Services"], "pain_tags": ["hiring struggles", "team scaling"],
     },
     {
@@ -763,6 +1297,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "Remote teams don't fail because of time zones. They fail because nobody defined who owns what. I've watched 4-person remote teams outperform 30-person in-office teams — not because they're smarter, but because accountability was specific and visible. Distance doesn't create ambiguity. It amplifies the ambiguity that already exists.",
         "angle": "Reframes the most common objection to remote hiring. Shows you understand the real variable (ownership clarity, not location).",
         "seed": "A managed remote hire with clear role definition from day one is the product. 'We don't just find them, we set them up to succeed.'",
+        "li_post": "Remote teams don't fail because of time zones.\n\nThey fail because nobody defined who owns what.\n\nSeen 4-person remote teams outperform 30-person offices. Not because they're smarter. Because accountability was specific and visible. Everyone knew what they owned and everyone could see it.\n\nDistance doesn't create ambiguity. It amplifies the ambiguity that already exists.\n\nIf your remote setup feels shaky, the fix probably isn't more standups. It's clearer ownership.\n\nIs your team's ownership map written down, or living in someone's head?",
+        "x_posts": [
+            "Remote teams don't fail from distance. They fail from undefined ownership.",
+            "Distance doesn't create ambiguity. It amplifies the ambiguity that was already there.",
+            "A 4-person remote team with clear ownership beats a 30-person office without it.",
+        ],
         "industries": ["all"], "pain_tags": ["remote ops", "hiring struggles"],
     },
     {
@@ -772,6 +1312,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "If your best people are always overwhelmed, it's almost never a workload problem. It's a delegation problem. Specifically: the roles below them don't exist yet, or they exist but the person in them doesn't have real authority. Great people stay slammed when hiring catches up to revenue but not to accountability.",
         "angle": "Pins a real felt experience to a structural cause. Makes leaders who care about their teams want to share this.",
         "seed": "The fix is building the accountability layer — which means hiring the right ops talent at the right level.",
+        "li_post": "If your best people are always slammed, it's almost never a workload problem.\n\nIt's a delegation problem. The roles below them don't exist yet, or they exist but carry no real authority.\n\nGreat people stay overwhelmed when hiring catches up to revenue but not to accountability. They absorb everything that has no owner.\n\nThe fix isn't telling them to protect their time. It's building the layer underneath them.\n\nWho on your team is carrying work that should be a role?",
+        "x_posts": [
+            "Your best people aren't overwhelmed by workload. They're absorbing every task that has no owner.",
+            "Hiring catches up to revenue fast. Accountability doesn't. That gap is why your stars are slammed.",
+            "If your best person quit tomorrow, how many invisible jobs would you discover they were doing?",
+        ],
         "industries": ["all"], "pain_tags": ["team scaling", "hiring struggles"],
     },
     # ── SEED ─────────────────────────────────────────────────────────────
@@ -782,6 +1328,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "What if the goal wasn't to find a unicorn hire? What if the goal was to make hiring boring — predictable, repeatable, low-drama. The companies that scale well treat hiring like a supply chain problem. Not a talent hunt. There's a systems version of every role you're trying to fill. You just have to define it before you post.",
         "angle": "Aspirational reframe. Boring = reliable = freedom. Founders who hate hiring will immediately want this version.",
         "seed": "A managed, systematic hiring process is exactly what this sounds like. The idea sells itself — MORE. just delivers it.",
+        "li_post": "What if hiring was just boring?\n\nNot a unicorn hunt. Not a 3-month emotional rollercoaster. Just predictable, repeatable, low drama.\n\nThe companies that scale well treat hiring like a supply chain problem. Defined roles, a steady bench, a clear bar, a decision process with a deadline.\n\nThere's a systems version of every role you're trying to fill. You just have to define it before you post the job.\n\nBoring means reliable. Reliable means freedom.\n\nWhat would your hiring look like if it had to run without you?",
+        "x_posts": [
+            "The goal isn't a unicorn hire. The goal is hiring so boring it's predictable.",
+            "Companies that scale treat hiring like a supply chain, not a talent hunt.",
+            "Boring hiring is reliable hiring. Reliable hiring is a founder who sleeps.",
+        ],
         "industries": ["all"], "pain_tags": ["hiring struggles", "team scaling"],
     },
     {
@@ -791,6 +1343,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "Most growing companies invest in software to automate processes. Almost none invest in the operational layer that makes those tools actually work. The returns on a great ops hire — someone who owns the systems, not just uses them — almost always exceed the next SaaS tool on the wishlist.",
         "angle": "Positions ops talent as an under-appreciated, high-ROI lever that smart operators already know about.",
         "seed": "Directly surfaces the value of fractional ops staffing without naming it. A founder who agrees is already convinced of the category.",
+        "li_post": "Most growing companies buy software to automate processes.\n\nAlmost none invest in the operational layer that makes those tools actually work.\n\nThe dashboard nobody maintains. The automation nobody owns. The CRM that's 60% accurate because updating it is nobody's job.\n\nA great ops hire, someone who owns the systems instead of just using them, almost always outperforms the next SaaS tool on the wishlist.\n\nTools don't run themselves. What's sitting in your stack right now that nobody truly owns?",
+        "x_posts": [
+            "Your problem isn't missing tools. It's that nobody owns the tools you already have.",
+            "A great ops hire beats the next SaaS subscription. Every time.",
+            "Software automates processes. People own outcomes. Don't confuse the two purchases.",
+        ],
         "industries": ["DTC / Ecommerce", "Marketing Agencies", "SaaS", "Finance / Accounting / CPA Firms"], "pain_tags": ["overhead costs", "team scaling"],
     },
     {
@@ -800,6 +1358,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "The best founders I've seen aren't asking 'should we hire offshore?' They're asking: 'What's the best talent for this role, and where do they happen to live?' Geography isn't the decision — fit, role clarity, and support structure are. The geography question is just a shortcut for not having defined the role well enough yet.",
         "angle": "Reframe the offshore question away from cost and toward quality. Shows sophistication about what remote work actually requires.",
         "seed": "Fit + clarity + support structure is MORE.'s actual differentiator. Lets your ICP arrive at that conclusion independently.",
+        "li_post": "The best founders aren't asking 'should we hire offshore?'\n\nThey're asking 'what's the best talent for this role, and where do they happen to live?'\n\nGeography isn't the decision. Fit, role clarity, and support structure are. The offshore question is usually a shortcut for not having defined the role well enough yet.\n\nDefine the role tightly and the location question mostly answers itself.\n\nWhat matters more in your next hire, the zip code or the ownership?",
+        "x_posts": [
+            "Geography isn't a hiring decision. Role clarity is.",
+            "'Should we hire offshore' is usually code for 'we haven't defined this role yet.'",
+            "Best talent for the role, wherever they live. That's the whole framework.",
+        ],
         "industries": ["all"], "pain_tags": ["remote ops", "overhead costs"],
     },
     {
@@ -809,6 +1373,12 @@ SOCIAL_TOPIC_BANK = [
         "hook": "Every founder who makes it past 20 people can usually point to one hire that changed everything. It's rarely the most impressive resume. It's usually someone who said 'I'll take that off your plate' — and meant it. Not just the work. The ownership. The accountability. The follow-through.",
         "angle": "Emotional, specific, and true. Invites founders to recall their own version of this moment and engage.",
         "seed": "What you're actually selling is the ability to hand something off and trust it. That's a human + system play. That's MORE.",
+        "li_post": "Every founder who makes it past 20 people can point to one hire that changed everything.\n\nIt's rarely the most impressive resume.\n\nIt's usually the person who said 'I'll take that off your plate' and meant it. Not just the tasks. The ownership. The follow-through. The 2am worry.\n\nThat's the real product of a great hire. Not the work. The trust.\n\nWho was that hire for you?",
+        "x_posts": [
+            "The hire that changes everything is rarely the best resume. It's the one who actually takes things off your plate.",
+            "What founders actually buy with a great hire isn't output. It's the ability to stop thinking about something.",
+            "'I'll take that off your plate,' said and meant, is worth more than any credential.",
+        ],
         "industries": ["all"], "pain_tags": ["team scaling", "hiring struggles"],
     },
 ]
@@ -849,6 +1419,116 @@ def get_social_topics():
             'lead_count': len(leads),
         }
     })
+
+
+def get_anthropic_key():
+    return _dotenv('ANTHROPIC_API_KEY')
+
+
+VOICE_RULES = """You write social posts as Keizzer Alvarez, founder of More (a staffing company). Voice rules, non-negotiable:
+- Direct and warm. Founder-to-founder. States opinions plainly, no hedging ("I believe", "it seems").
+- NO em dashes. Ever. Use commas or short sentences.
+- Never start a post or sentence with "I".
+- No corporate language: leverage, synergies, bandwidth, utilize, game changer, move the needle, deep dive, best practices, thought leader, at the end of the day, in today's world.
+- No hashtags. No emojis. No fake inspiration ("so powerful", "love this").
+- ZERO pitching. Never mention More, staffing services, or anything salesy. The post seeds ideas, it never sells.
+- LinkedIn post structure: open with a specific observation or moment (never "Today I want to talk about"), short paragraphs of 1-3 lines, the non-obvious thing about it, end with a real question that earns a reply.
+- X posts: single punch. One sharp idea each. 1-3 sentences, under 250 characters. Formats: hot take ("Most X are wrong about Y. The real thing."), observation ("What I keep seeing. Short conclusion."), or question ("Setup. Uncomfortable question.").
+Audience: founders and COOs at growing companies (15-40 people) dealing with hiring struggles, team scaling, remote ops, overhead costs."""
+
+
+@app.route('/api/social/liked', methods=['GET'])
+def get_liked_posts():
+    return jsonify(load_store('liked_posts'))
+
+
+@app.route('/api/social/like', methods=['POST'])
+def toggle_like_post():
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    data = request.json or {}
+    content = (data.get('content') or '').strip()
+    if not content:
+        return jsonify({'error': 'content required'}), 400
+    liked = load_store('liked_posts')
+    existing = next((i for i, p in enumerate(liked) if p.get('content') == content), None)
+    if existing is not None:
+        liked.pop(existing)
+        save_store('liked_posts', liked)
+        return jsonify({'liked': False, 'total': len(liked)})
+    liked.append({
+        'date':     datetime.now().strftime('%Y-%m-%d'),
+        'platform': data.get('platform', 'linkedin'),
+        'content':  content,
+    })
+    save_store('liked_posts', liked)
+    return jsonify({'liked': True, 'total': len(liked)})
+
+
+def _liked_style_block():
+    """Style examples from hearted posts — teaches the generator what Keizzer likes."""
+    liked = load_store('liked_posts')
+    if not liked:
+        return ''
+    examples = [p.get('content', '') for p in liked[-8:] if p.get('content')]
+    if not examples:
+        return ''
+    return (
+        "\n\nPosts Keizzer has hearted. Study them: sentence rhythm, structure, energy, how they open and close. "
+        "Match this style closely:\n\"\"\"\n" + "\n---\n".join(examples) + "\n\"\"\""
+    )
+
+
+@app.route('/api/social/generate', methods=['POST'])
+def generate_social_posts():
+    data = request.json or {}
+    thought = (data.get('thought') or '').strip()
+    if not thought:
+        return jsonify({'error': 'Share a thought first.'}), 400
+
+    api_key = get_anthropic_key()
+    if not api_key:
+        return jsonify({'error': 'ANTHROPIC_API_KEY not set. Add it to your .env file (get a key at console.anthropic.com), then restart the app.'}), 500
+
+    prompt = (
+        VOICE_RULES
+        + _liked_style_block()
+        + "\n\nKeizzer's raw thought:\n\"\"\"\n" + thought + "\n\"\"\"\n\n"
+        + "Turn this thought into publishable posts. Keep his core idea and any specific details he gave. Sharpen, don't sanitize.\n\n"
+        + "Return ONLY valid JSON, no markdown fences, exactly this shape:\n"
+        + '{"title": "short internal label for this idea", "angle": "1-2 sentences on why this angle works for his audience", '
+        + '"seed": "1 sentence on how this quietly seeds demand for managed staffing without pitching", '
+        + '"li_post": "full LinkedIn post with \\n\\n between paragraphs", '
+        + '"x_posts": ["x post 1", "x post 2", "x post 3"]}'
+    )
+
+    import urllib.request
+    req = urllib.request.Request(
+        'https://api.anthropic.com/v1/messages',
+        data=json.dumps({
+            'model': 'claude-sonnet-4-5',
+            'max_tokens': 1500,
+            'messages': [{'role': 'user', 'content': prompt}],
+        }).encode(),
+        headers={
+            'Content-Type': 'application/json',
+            'x-api-key': api_key,
+            'anthropic-version': '2023-06-01',
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            body = json.loads(resp.read())
+        text = body['content'][0]['text'].strip()
+        if text.startswith('```'):
+            text = re.sub(r'^```(json)?\s*|\s*```$', '', text)
+        result = json.loads(text)
+        result['id'] = 'gen-' + datetime.now().strftime('%H%M%S')
+        result['archetype'] = 'generated'
+        result['archetype_label'] = 'Your Idea'
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': 'Generation failed: ' + str(e)}), 500
 
 
 if __name__ == '__main__':

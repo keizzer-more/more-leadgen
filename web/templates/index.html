@@ -760,7 +760,14 @@ td { padding: 12px 16px; vertical-align: middle; }
           <div style="font-size:20px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase">Leads</div>
           <div style="font-size:12px;color:var(--gray);margin-top:2px" x-text="leadsTotal + ' total · page ' + leadsPage + ' of ' + leadsPages"></div>
         </div>
-        <button class="btn-generate" @click="openAddLead()">+ Add Lead</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="refresh-btn" @click="syncFromSheets()" :disabled="sheetsSyncing"
+            style="display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:100px;font-size:12px;font-weight:600">
+            <span x-show="!sheetsSyncing">⬇ Sync from Sheets</span>
+            <span x-show="sheetsSyncing">Syncing…</span>
+          </button>
+          <button class="btn-generate" @click="openAddLead()">+ Add Lead</button>
+        </div>
       </div>
 
       <div class="table-wrap">
@@ -1773,6 +1780,8 @@ function app() {
 
     topicsOpen: true,
 
+    sheetsSyncing: false,
+
     // Social Content page
     socialTopics: [],
     socialContext: {},
@@ -2723,6 +2732,24 @@ function app() {
         await this.loadLeads(1)
         await this.loadAnalytics()
       } catch(e) { this.addLeadError = 'Error saving lead.' }
+    },
+
+    async syncFromSheets() {
+      this.sheetsSyncing = true
+      try {
+        const res = await fetch('/api/leads/sync-sheets', { method: 'POST' })
+        const data = await res.json()
+        if (data.error) {
+          alert('Sync failed: ' + data.error)
+        } else {
+          this.toast(`Synced from Sheets — ${data.added} new, ${data.updated} updated (${data.total} total)`)
+          await this.loadLeads(1)
+          await this.loadAnalytics()
+        }
+      } catch(e) {
+        alert('Sync error: ' + e.message)
+      }
+      this.sheetsSyncing = false
     },
 
     async loadSocialTopics() {
