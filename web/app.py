@@ -1061,13 +1061,22 @@ def trigger_discovery():
     if not token or not repo:
         return jsonify({'error': 'GITHUB_PAT and GITHUB_REPO not set in env vars'}), 500
 
-    data     = request.json or {}
-    platform = data.get('platform', 'both')
-    tier     = data.get('tier', 'all')
+    data       = request.json or {}
+    mode       = data.get('mode', 'icp')
+    platform   = data.get('platform', 'both')
+    industries = data.get('industries', '')
+    countries  = data.get('countries', 'us')
+    roles      = data.get('roles', '')
 
     payload = {
         'ref': 'main',
-        'inputs': {'platform': platform, 'tier': str(tier)},
+        'inputs': {
+            'mode':       mode,
+            'platform':   platform,
+            'industries': industries,
+            'countries':  countries,
+            'roles':      roles,
+        },
     }
     import urllib.request as ur
     req = ur.Request(

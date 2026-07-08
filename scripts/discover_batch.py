@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
 """
-discover_batch.py — Fast parallel ICP lead discovery for LinkedIn AND X.
+discover_batch.py — Parallel ICP lead discovery for LinkedIn AND X.
 
-Architecture:
-  - Fires TWO Apify Google Search Scraper runs IN PARALLEL:
-      Run A: all LinkedIn ICP queries  (site:linkedin.com/in)
-      Run B: all X ICP queries         (site:x.com)
-  - Parses both result sets separately (no cross-referencing)
-  - Deduplicates against existing leads.json
-  - Writes new leads to leads.json + Google Sheets
+Uses Google Custom Search API (free, 100 queries/day) instead of Apify.
 
-Speed: ~60-90 seconds total regardless of ICP size (vs. 85+ min sequential)
+Modes:
+  icp     — searches based on config/icp-v2.json (The Talent-as-Asset Operator)
+  custom  — searches based on --industries, --countries, --roles args
 
 Usage:
-  python3 scripts/discover_batch.py                          # uses config/icp.json
-  python3 scripts/discover_batch.py --icp config/client-match-icp.json
+  python3 scripts/discover_batch.py                          # ICP mode, both platforms
+  python3 scripts/discover_batch.py --mode custom --industries ecommerce,pe-backed --countries us,uk --roles "Head of Operations,COO"
   python3 scripts/discover_batch.py --dry-run
   python3 scripts/discover_batch.py --skip-x                # LinkedIn only
   python3 scripts/discover_batch.py --skip-linkedin         # X only
@@ -26,20 +22,37 @@ import os
 import re
 import subprocess
 import sys
-import threading
 import time
 import urllib.request
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 
-PROJECT_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-LEADS_FILE   = os.path.join(PROJECT_ROOT, "data/leads.json")
-SHEETS_SH    = os.path.join(PROJECT_ROOT, "scripts/sheets.sh")
-APIFY_BASE   = "https://api.apify.com/v2"
-GOOGLE_ACTOR = "apify~google-search-scraper"
-APIFY_KEY    = os.environ.get("APIFY_API_KEY", "")
-SA_FILE      = os.environ.get("GOOGLE_SERVICE_ACCOUNT_FILE", "")
-SHEETS_BASE  = "https://sheets.googleapis.com/v4/spreadsheets"
+PROJECT_ROOT    = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+LEADS_FILE      = os.path.join(PROJECT_ROOT, "data/leads.json")
+SHEETS_SH       = os.path.join(PROJECT_ROOT, "scripts/sheets.sh")
+GOOGLE_API_KEY  = os.environ.get("GOOGLE_API_KEY", "")
+GOOGLE_CSE_ID   = os.environ.get("GOOGLE_CSE_ID", "")
+SA_FILE         = os.environ.get("GOOGLE_SERVICE_ACCOUNT_FILE", "")
+SHEETS_BASE     = "https://sheets.googleapis.com/v4/spreadsheets"
+
+CUSTOM_INDUSTRY_TERMS = {
+    "ecommerce":            ["ecommerce", "DTC"],
+    "pe-backed":            ["PE-backed", "portfolio company"],
+    "franchise":            ["franchise", "franchisee"],
+    "marketing-agency":     ["marketing agency"],
+    "finance":              ["accounting firm", "CPA firm"],
+    "saas":                 ["SaaS"],
+    "professional-services":["professional services"],
+    "healthcare":           ["healthcare admin"],
+}
+
+CUSTOM_COUNTRY_TERMS = {
+    "us": "",
+    "uk": '"United Kingdom" OR London',
+    "au": "Australia",
+    "ca": "Canada",
+}
 
 def _load_spreadsheet_id():
     cfg_path = os.path.join(PROJECT_ROOT, "config/sheets-config.json")
@@ -65,60 +78,35 @@ TITLE_WORDS_RE = re.compile(
 # Apify helpers
 # ---------------------------------------------------------------------------
 
-def apify_start(payload):
-    """Start a Google Search Scraper run. Returns run_id."""
-    url = f"{APIFY_BASE}/acts/{GOOGLE_ACTOR}/runs?token={APIFY_KEY}"
-    data = json.dumps(payload).encode()
-    req = urllib.request.Request(url, data=data,
-                                  headers={"Content-Type": "application/json"},
-                                  method="POST")
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())["data"]["id"]
-
-
-def apify_wait(run_id, result_bucket, timeout=300):
-    """Poll run until done, store dataset_id in result_bucket[run_id]."""
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        url = f"{APIFY_BASE}/actor-runs/{run_id}?token={APIFY_KEY}"
+def cse_search(query):
+    """Run one Google Custom Search query. Returns list of {url, title, description}."""
+    params = urllib.parse.urlencode({
+        "key": GOOGLE_API_KEY,
+        "cx":  GOOGLE_CSE_ID,
+        "q":   query,
+        "num": 10,
+    })
+    url = f"https://www.googleapis.com/customsearch/v1?{params}"
+    try:
         with urllib.request.urlopen(url, timeout=15) as r:
-            info = json.loads(r.read())["data"]
-        status = info["status"]
-        if status == "SUCCEEDED":
-            result_bucket[run_id] = info["defaultDatasetId"]
-            return
-        if status in ("FAILED", "ABORTED", "TIMED-OUT"):
-            result_bucket[run_id] = None
-            return
-        time.sleep(4)
-    result_bucket[run_id] = None
-
-
-def apify_fetch(dataset_id):
-    url = f"{APIFY_BASE}/datasets/{dataset_id}/items?token={APIFY_KEY}&format=json&limit=9999"
-    with urllib.request.urlopen(url, timeout=60) as r:
-        return json.loads(r.read())
-
-
-def build_apify_payload(queries_list):
-    return {
-        "queries": "\n".join(queries_list),
-        "maxPagesPerQuery": 1,
-        "resultsPerPage": 10,
-        "countryCode": "us",
-        "languageCode": "en"
-    }
+            data = json.loads(r.read())
+        return [
+            {"url": item["link"], "title": item["title"], "description": item.get("snippet", "")}
+            for item in data.get("items", [])
+        ]
+    except Exception as e:
+        print(f"  CSE error for '{query[:60]}': {e}", file=sys.stderr)
+        return []
 
 
 # ---------------------------------------------------------------------------
 # LinkedIn result parser
 # ---------------------------------------------------------------------------
 
-def parse_linkedin_results(items, industry, segment_id):
+def parse_linkedin_results(results, industry, segment_id):
     seen = set()
     leads = []
-    for item in items:
-        for result in item.get("organicResults", []):
+    for result in results:
             url = result.get("url", "")
             # Only personal profile pages
             if not re.match(r"https?://[a-z]{0,3}\.?linkedin\.com/in/[^/?]+/?$", url):
@@ -204,11 +192,10 @@ def _clean_title(raw_role, company):
 # X result parser
 # ---------------------------------------------------------------------------
 
-def parse_x_results(items, industry, segment_id):
+def parse_x_results(results, industry, segment_id):
     seen = set()
     leads = []
-    for item in items:
-        for result in item.get("organicResults", []):
+    for result in results:
             url = result.get("url", "")
             # Only profile pages: x.com/handle (no /status/ etc.)
             m = re.match(
@@ -395,129 +382,126 @@ def append_to_sheets(lead):
 # Main
 # ---------------------------------------------------------------------------
 
+def build_custom_queries(industries, countries, roles):
+    """Build (query, industry_label, segment_id) triples from custom args."""
+    li_queries = []
+    x_queries  = []
+    for role in roles:
+        role = role.strip()
+        if not role:
+            continue
+        for ind_id in industries:
+            ind_id = ind_id.strip()
+            terms = CUSTOM_INDUSTRY_TERMS.get(ind_id, [ind_id])
+            ind_label = ind_id.replace("-", " ").title()
+            seg_id = f"custom_{ind_id}"
+            for term in terms[:2]:
+                for country in countries:
+                    country = country.strip()
+                    ct = CUSTOM_COUNTRY_TERMS.get(country, country)
+                    base = f'"{role}" "{term}"'
+                    q = f"{base} {ct}".strip() if ct else base
+                    li_queries.append((f"site:linkedin.com/in {q}", ind_label, seg_id))
+                    x_queries.append((f"{q} site:x.com", ind_label, seg_id))
+    return li_queries, x_queries
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--icp", default=os.path.join(PROJECT_ROOT, "config/icp.json"))
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--skip-x", action="store_true")
+    parser.add_argument("--mode", default="icp", choices=["icp", "custom"])
+    parser.add_argument("--icp", default=os.path.join(PROJECT_ROOT, "config/icp-v2.json"))
+    parser.add_argument("--industries", default="", help="Comma-separated industry IDs (custom mode)")
+    parser.add_argument("--countries",  default="us", help="Comma-separated country codes")
+    parser.add_argument("--roles",      default="", help="Comma-separated job titles (custom mode)")
+    parser.add_argument("--platform",   default="both", choices=["both", "linkedin", "x"])
+    parser.add_argument("--dry-run",    action="store_true")
+    parser.add_argument("--skip-x",        action="store_true")
     parser.add_argument("--skip-linkedin", action="store_true")
-    parser.add_argument("--no-sheets", action="store_true")
-    parser.add_argument("--limit-segments", type=int, default=0,
-                        help="Only process first N segments (for testing)")
+    parser.add_argument("--no-sheets",  action="store_true")
     args = parser.parse_args()
 
-    if not APIFY_KEY:
-        sys.exit("APIFY_API_KEY not set")
+    # platform flag shortcuts
+    if args.platform == "linkedin":
+        args.skip_x = True
+    elif args.platform == "x":
+        args.skip_linkedin = True
 
-    with open(args.icp) as f:
-        icp = json.load(f)
-
-    segments = icp.get("segments", [])
-    if args.limit_segments:
-        segments = segments[:args.limit_segments]
+    if not GOOGLE_API_KEY or not GOOGLE_CSE_ID:
+        sys.exit("GOOGLE_API_KEY and GOOGLE_CSE_ID must be set")
 
     with open(LEADS_FILE) as f:
         existing_leads = json.load(f)
     existing_li, existing_x = load_existing_keys(existing_leads)
-    print(f"Existing leads: {len(existing_leads)} (dedup targets: {len(existing_li)} li, {len(existing_x)} x)")
+    print(f"Existing leads: {len(existing_leads)} (dedup: {len(existing_li)} li, {len(existing_x)} x)")
 
     # --- Build query lists ---
-    li_queries  = []  # (query_string, industry, segment_id)
-    x_queries   = []
+    li_queries = []  # (query_string, industry, segment_id)
+    x_queries  = []
 
-    for seg in segments:
-        seg_id   = seg.get("id", "unknown")
-        industry = seg.get("industry", "Unknown")
+    if args.mode == "custom":
+        industries = [i for i in args.industries.split(",") if i.strip()]
+        countries  = [c for c in args.countries.split(",")  if c.strip()]
+        roles      = [r for r in args.roles.split(",")      if r.strip()]
+        if not industries or not roles:
+            sys.exit("--mode custom requires --industries and --roles")
+        li_queries, x_queries = build_custom_queries(industries, countries, roles)
+    else:
+        with open(args.icp) as f:
+            icp = json.load(f)
+        for seg in icp.get("segments", []):
+            seg_id   = seg.get("id", "unknown")
+            industry = seg.get("industry", "Unknown")
+            for q in seg.get("linkedin_search_queries", []):
+                li_queries.append((f"site:linkedin.com/in {q}", industry, seg_id))
+            for q in seg.get("x_search_queries", []):
+                full_q = q if "site:x.com" in q else f"{q} site:x.com"
+                x_queries.append((full_q, industry, seg_id))
 
-        for q in seg.get("linkedin_search_queries", []):
-            full_q = f"site:linkedin.com/in {q}"
-            li_queries.append((full_q, industry, seg_id))
+    if args.skip_linkedin:
+        li_queries = []
+    if args.skip_x:
+        x_queries = []
 
-        for q in seg.get("x_search_queries", []):
-            # Append site:x.com if not already there
-            full_q = q if "site:x.com" in q else f"{q} site:x.com"
-            x_queries.append((full_q, industry, seg_id))
+    all_tasks = [(q, ind, sid, True)  for q, ind, sid in li_queries] + \
+                [(q, ind, sid, False) for q, ind, sid in x_queries]
 
-    print(f"\nQueries: {len(li_queries)} LinkedIn, {len(x_queries)} X")
+    print(f"\nQueries: {len(li_queries)} LinkedIn, {len(x_queries)} X ({len(all_tasks)} total)")
     if args.dry_run:
-        print("\n[dry-run] LinkedIn sample queries:")
-        for q, ind, sid in li_queries[:5]:
-            print(f"  [{sid}] {q}")
-        print("\n[dry-run] X sample queries:")
-        for q, ind, sid in x_queries[:5]:
-            print(f"  [{sid}] {q}")
+        for q, ind, sid, is_li in all_tasks[:10]:
+            print(f"  [{'LI' if is_li else 'X '}][{sid}] {q}")
         return
 
-    # --- Fire both Apify runs in parallel ---
-    result_bucket = {}
-
-    threads = []
-    run_ids = {}
-
-    if not args.skip_linkedin and li_queries:
-        li_payload = build_apify_payload([q for q, _, _ in li_queries])
-        print("\nStarting LinkedIn discovery run...", flush=True)
-        li_run_id = apify_start(li_payload)
-        run_ids["linkedin"] = li_run_id
-        print(f"  LinkedIn run: {li_run_id}", flush=True)
-        t = threading.Thread(target=apify_wait, args=(li_run_id, result_bucket))
-        t.start()
-        threads.append(t)
-
-    if not args.skip_x and x_queries:
-        x_payload = build_apify_payload([q for q, _, _ in x_queries])
-        print("Starting X discovery run...", flush=True)
-        x_run_id = apify_start(x_payload)
-        run_ids["x"] = x_run_id
-        print(f"  X run: {x_run_id}", flush=True)
-        t = threading.Thread(target=apify_wait, args=(x_run_id, result_bucket))
-        t.start()
-        threads.append(t)
-
-    if not threads:
+    if not all_tasks:
         print("Nothing to run.")
         return
 
-    # --- Wait for both (in parallel) ---
-    start_time = time.time()
-    print("\nWaiting for runs to complete (both running in parallel)...", flush=True)
-    for t in threads:
-        t.join()
-    elapsed = time.time() - start_time
-    print(f"Both runs done in {elapsed:.0f}s", flush=True)
-
-    # --- Fetch and parse LinkedIn results ---
+    # --- Run all CSE queries in parallel (max 5 concurrent) ---
     li_leads_raw = []
-    if "linkedin" in run_ids:
-        ds_id = result_bucket.get(run_ids["linkedin"])
-        if ds_id:
-            items = apify_fetch(ds_id)
-            print(f"\nParsing {len(items)} LinkedIn result pages...", flush=True)
-            # Build query → (industry, segment_id) map
-            q_map = {q: (ind, sid) for q, ind, sid in li_queries}
-            for item in items:
-                sq = item.get("searchQuery", {}).get("term", "")
-                ind, sid = q_map.get(sq, ("Unknown", "unknown"))
-                li_leads_raw.extend(parse_linkedin_results([item], ind, sid))
-        else:
-            print("  LinkedIn run failed", file=sys.stderr)
+    x_leads_raw  = []
+    start_time   = time.time()
 
-    # --- Fetch and parse X results ---
-    x_leads_raw = []
-    if "x" in run_ids:
-        ds_id = result_bucket.get(run_ids["x"])
-        if ds_id:
-            items = apify_fetch(ds_id)
-            print(f"Parsing {len(items)} X result pages...", flush=True)
-            q_map = {q: (ind, sid) for q, ind, sid in x_queries}
-            for item in items:
-                sq = item.get("searchQuery", {}).get("term", "")
-                ind, sid = q_map.get(sq, ("Unknown", "unknown"))
-                x_leads_raw.extend(parse_x_results([item], ind, sid))
-        else:
-            print("  X run failed", file=sys.stderr)
+    def _search(q, ind, sid, is_li):
+        results = cse_search(q)
+        return parse_linkedin_results(results, ind, sid) if is_li else parse_x_results(results, ind, sid)
 
-    print(f"\nRaw discovered: {len(li_leads_raw)} LinkedIn, {len(x_leads_raw)} X", flush=True)
+    print(f"\nRunning {len(all_tasks)} CSE queries in parallel...", flush=True)
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        futures = {executor.submit(_search, q, ind, sid, is_li): is_li
+                   for q, ind, sid, is_li in all_tasks}
+        done = 0
+        for future in as_completed(futures):
+            is_li = futures[future]
+            leads = future.result() or []
+            if is_li:
+                li_leads_raw.extend(leads)
+            else:
+                x_leads_raw.extend(leads)
+            done += 1
+            if done % 5 == 0:
+                print(f"  {done}/{len(all_tasks)} queries done...", flush=True)
+
+    elapsed = time.time() - start_time
+    print(f"Done in {elapsed:.0f}s — raw: {len(li_leads_raw)} LinkedIn, {len(x_leads_raw)} X", flush=True)
 
     # --- Dedup ---
     today = date.today().isoformat()

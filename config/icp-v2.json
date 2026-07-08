@@ -1,0 +1,106 @@
+{
+  "_name": "The Talent-as-Asset Operator",
+  "_updated": "2026-07-09",
+  "_description": "Established operators at $10M-20M+ businesses who treat talent as an asset. Beachhead: e-commerce/DTC. Expanding to PE-backed and franchise. US primary, UK secondary.",
+  "segments": [
+    {
+      "id": "ecomm_ops_us",
+      "label": "E-commerce / DTC — Operations (US)",
+      "industry": "E-commerce / DTC",
+      "region": "US",
+      "linkedin_search_queries": [
+        "\"Head of Operations\" ecommerce",
+        "\"Director of Operations\" DTC brand",
+        "\"COO\" ecommerce brand",
+        "\"VP Operations\" \"direct to consumer\"",
+        "\"Head of Operations\" Shopify brand"
+      ],
+      "x_search_queries": [
+        "ecommerce \"Head of Operations\" OR COO operator",
+        "DTC brand operations director founder",
+        "shopify brand operator COO scaling"
+      ]
+    },
+    {
+      "id": "ecomm_finance_us",
+      "label": "E-commerce / DTC — Finance (US)",
+      "industry": "E-commerce / DTC",
+      "region": "US",
+      "linkedin_search_queries": [
+        "\"CFO\" ecommerce brand",
+        "\"Head of Finance\" DTC",
+        "\"Finance Director\" ecommerce",
+        "\"VP Finance\" \"direct to consumer\""
+      ],
+      "x_search_queries": [
+        "ecommerce CFO founder finance DTC brand",
+        "DTC finance director scaling margins"
+      ]
+    },
+    {
+      "id": "ecomm_marketing_us",
+      "label": "E-commerce / DTC — Marketing (US)",
+      "industry": "E-commerce / DTC",
+      "region": "US",
+      "linkedin_search_queries": [
+        "\"Marketing Director\" ecommerce",
+        "\"Head of Marketing\" DTC brand",
+        "\"VP Marketing\" ecommerce",
+        "\"Head of Customer Service\" ecommerce"
+      ],
+      "x_search_queries": [
+        "ecommerce marketing director DTC brand scaling",
+        "DTC head of marketing customer acquisition"
+      ]
+    },
+    {
+      "id": "ecomm_ops_uk",
+      "label": "E-commerce / DTC — Operations (UK)",
+      "industry": "E-commerce / DTC",
+      "region": "UK",
+      "linkedin_search_queries": [
+        "\"Head of Operations\" ecommerce \"United Kingdom\"",
+        "\"COO\" ecommerce London",
+        "\"Director of Operations\" DTC UK",
+        "\"CFO\" ecommerce \"United Kingdom\""
+      ],
+      "x_search_queries": [
+        "ecommerce COO OR \"Head of Operations\" UK brand scaling"
+      ]
+    },
+    {
+      "id": "pe_ops_us",
+      "label": "PE-backed — Operations (US)",
+      "industry": "PE-backed Business",
+      "region": "US",
+      "linkedin_search_queries": [
+        "\"Head of Operations\" \"PE-backed\"",
+        "\"COO\" \"portfolio company\"",
+        "\"Director of Operations\" \"private equity\" portfolio",
+        "\"CFO\" \"PE-backed\" company",
+        "\"VP Operations\" \"private equity\""
+      ],
+      "x_search_queries": [
+        "PE-backed company COO operations scaling",
+        "private equity portfolio operator founder"
+      ]
+    },
+    {
+      "id": "franchise_ops_us",
+      "label": "Franchise — Operations (US)",
+      "industry": "Franchise",
+      "region": "US",
+      "linkedin_search_queries": [
+        "\"Head of Operations\" franchise",
+        "\"COO\" franchisee",
+        "\"Director of Operations\" \"multi-unit\"",
+        "\"VP Operations\" franchise group",
+        "\"CFO\" franchise"
+      ],
+      "x_search_queries": [
+        "franchise operator COO multi-unit scaling",
+        "franchisee operations director growing"
+      ]
+    }
+  ]
+}

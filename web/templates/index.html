@@ -1503,26 +1503,56 @@ td { padding: 12px 16px; vertical-align: middle; }
 </div>
 
 <!-- ══════════ GENERATE MODAL ══════════ -->
-<div class="modal-backdrop" x-show="showGenerateModal" x-cloak @click.self="showGenerateModal = false">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-title">Run Lead Discovery</div>
+<div class="modal-backdrop" x-show="showGenerateModal" x-cloak @click.self="showGenerateModal = false; generateSuccess = false; stopDiscoveryPoll()">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-title">Find Leads</div>
 
     <div x-show="!generateSuccess">
+      <!-- Tab switcher -->
+      <div class="pill-toggle" style="margin-bottom:20px">
+        <button class="pill-toggle-btn" :class="generateTab === 'icp' ? 'active' : ''" @click="generateTab = 'icp'">ICP Leads</button>
+        <button class="pill-toggle-btn" :class="generateTab === 'custom' ? 'active' : ''" @click="generateTab = 'custom'">Custom</button>
+      </div>
+
+      <!-- ICP tab -->
+      <div x-show="generateTab === 'icp'">
+        <div class="modal-note" style="margin-bottom:16px">
+          <strong style="color:var(--white)">The Talent-as-Asset Operator</strong><br>
+          E-commerce/DTC ($10M+), PE-backed businesses, and franchises. Roles: COO, Head of Operations, CFO, Marketing Director, Head of Customer Service. US and UK.
+        </div>
+      </div>
+
+      <!-- Custom tab -->
+      <div x-show="generateTab === 'custom'">
+        <div class="modal-section-label">Industries</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+          <template x-for="ind in customIndustries" :key="ind.id">
+            <button class="pill-toggle-btn" :class="generateForm.industries.includes(ind.id) ? 'active' : ''" @click="toggleIndustry(ind.id)" x-text="ind.label"></button>
+          </template>
+        </div>
+
+        <div class="modal-section-label">Countries</div>
+        <div style="display:flex;gap:6px;margin-bottom:16px">
+          <button class="pill-toggle-btn" :class="generateForm.countries.includes('us') ? 'active' : ''" @click="toggleCountry('us')">US</button>
+          <button class="pill-toggle-btn" :class="generateForm.countries.includes('uk') ? 'active' : ''" @click="toggleCountry('uk')">UK</button>
+          <button class="pill-toggle-btn" :class="generateForm.countries.includes('au') ? 'active' : ''" @click="toggleCountry('au')">AU</button>
+          <button class="pill-toggle-btn" :class="generateForm.countries.includes('ca') ? 'active' : ''" @click="toggleCountry('ca')">CA</button>
+        </div>
+
+        <div class="modal-section-label">Job Roles</div>
+        <input class="modal-input" x-model="generateForm.roles" placeholder="e.g. Head of Operations, COO, CFO" style="margin-bottom:4px" />
+        <div style="font-size:11px;color:var(--gray);margin-bottom:14px">Separate multiple roles with commas</div>
+      </div>
+
+      <!-- Platform (both tabs) -->
       <div class="modal-section-label">Platform</div>
-      <div class="pill-toggle" style="margin-bottom:14px">
+      <div class="pill-toggle" style="margin-bottom:16px">
         <button class="pill-toggle-btn" :class="generateForm.platform === 'linkedin' ? 'active' : ''" @click="generateForm.platform = 'linkedin'">LinkedIn</button>
         <button class="pill-toggle-btn" :class="generateForm.platform === 'x' ? 'active' : ''" @click="generateForm.platform = 'x'">X</button>
         <button class="pill-toggle-btn" :class="generateForm.platform === 'both' ? 'active' : ''" @click="generateForm.platform = 'both'">Both</button>
       </div>
 
-      <div class="modal-section-label">ICP Tier</div>
-      <div class="pill-toggle" style="margin-bottom:14px">
-        <button class="pill-toggle-btn" :class="generateForm.tier === '1' ? 'active' : ''" @click="generateForm.tier = '1'">Tier 1 Only</button>
-        <button class="pill-toggle-btn" :class="generateForm.tier === '12' ? 'active' : ''" @click="generateForm.tier = '12'">Tier 1 + 2</button>
-        <button class="pill-toggle-btn" :class="generateForm.tier === 'all' ? 'active' : ''" @click="generateForm.tier = 'all'">All Tiers</button>
-      </div>
-
-      <div class="modal-note">Runs on GitHub Actions (~2 min). Leads auto-sync to the app when done.</div>
+      <div class="modal-note">Runs on GitHub Actions (~2 min). Leads auto-sync when done.</div>
     </div>
 
     <!-- Running state -->
@@ -1541,7 +1571,7 @@ td { padding: 12px 16px; vertical-align: middle; }
       <button class="btn-cancel" @click="showGenerateModal = false; generateSuccess = false; stopDiscoveryPoll()">
         <span x-text="generateSuccess && discoveryStatus.conclusion === 'success' ? 'Close' : 'Cancel'"></span>
       </button>
-      <button class="btn-submit" @click="submitGenerate()" x-show="!generateSuccess">RUN DISCOVERY</button>
+      <button class="btn-submit" @click="submitGenerate()" x-show="!generateSuccess">Find Leads</button>
       <button class="btn-submit" @click="loadLeads(1); showGenerateModal = false; generateSuccess = false; stopDiscoveryPoll()"
               x-show="discoveryStatus.conclusion === 'success'" style="background:#2bb6a0">Refresh Leads</button>
     </div>
@@ -1790,7 +1820,18 @@ function app() {
     discoveryStatus: {},
     _discoveryPollTimer: null,
     newLog: { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' },
-    generateForm: { platform: 'both', tier: 'all' },
+    generateTab: 'icp',
+    generateForm: { platform: 'both', mode: 'icp', industries: [], countries: ['us'], roles: '' },
+    customIndustries: [
+      { id: 'ecommerce',             label: 'E-commerce / DTC' },
+      { id: 'pe-backed',             label: 'PE-backed' },
+      { id: 'franchise',             label: 'Franchise' },
+      { id: 'marketing-agency',      label: 'Marketing Agency' },
+      { id: 'finance',               label: 'Finance / CPA' },
+      { id: 'saas',                  label: 'SaaS' },
+      { id: 'professional-services', label: 'Professional Services' },
+      { id: 'healthcare',            label: 'Healthcare' },
+    ],
     newPost: { platform: 'linkedin', type: 'post', content_preview: '', url: '', associated_lead: '', date: new Date().toISOString().slice(0,10), views: '', likes: '', replies: '', retweets: '', topic: '', pain_point: '' },
     leadSearchResults: [],
     newLead: { name: '', company: '', title: '', industry: '', tier: '', linkedin_url: '', x_url: '', region: 'US', source: 'manual', notes: '' },
@@ -2391,15 +2432,36 @@ function app() {
       return 0
     },
 
+    toggleIndustry(id) {
+      const idx = this.generateForm.industries.indexOf(id)
+      if (idx === -1) this.generateForm.industries.push(id)
+      else this.generateForm.industries.splice(idx, 1)
+    },
+    toggleCountry(code) {
+      const idx = this.generateForm.countries.indexOf(code)
+      if (idx === -1) this.generateForm.countries.push(code)
+      else this.generateForm.countries.splice(idx, 1)
+    },
+
     async submitGenerate() {
+      const mode = this.generateTab
+      if (mode === 'custom') {
+        if (!this.generateForm.industries.length) { this.toast('Pick at least one industry', 'warn'); return }
+        if (!this.generateForm.countries.length)  { this.toast('Pick at least one country', 'warn'); return }
+        if (!this.generateForm.roles.trim())       { this.toast('Enter at least one job role', 'warn'); return }
+      }
+      const payload = {
+        mode,
+        platform:   this.generateForm.platform,
+        industries: this.generateForm.industries.join(','),
+        countries:  this.generateForm.countries.join(','),
+        roles:      this.generateForm.roles,
+      }
       try {
         const res = await fetch('/api/trigger-discovery', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            platform: this.generateForm.platform,
-            tier: this.generateForm.tier,
-          }),
+          body: JSON.stringify(payload),
         })
         const data = await res.json()
         if (data.error) { this.toast('Could not trigger: ' + data.error, 'warn'); return }

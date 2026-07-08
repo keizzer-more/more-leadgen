@@ -3,18 +3,30 @@ name: Lead Discovery
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Search mode'
+        required: false
+        default: 'icp'
+        type: choice
+        options: [icp, custom]
       platform:
         description: 'Platform'
         required: false
         default: 'both'
         type: choice
         options: [both, linkedin, x]
-      tier:
-        description: 'ICP Tier'
+      industries:
+        description: 'Industries (comma-separated, custom mode only)'
         required: false
-        default: 'all'
-        type: choice
-        options: [all, '1', '2', '3']
+        default: ''
+      countries:
+        description: 'Countries (comma-separated)'
+        required: false
+        default: 'us'
+      roles:
+        description: 'Job roles (comma-separated, custom mode only)'
+        required: false
+        default: ''
 
 jobs:
   discover:
@@ -42,7 +54,8 @@ jobs:
 
       - name: Run discovery
         env:
-          APIFY_API_KEY: ${{ secrets.APIFY_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_CSE_ID: ${{ secrets.GOOGLE_CSE_ID }}
           GOOGLE_SERVICE_ACCOUNT_FILE: config/service-account.json
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           TWITTER_API_KEY: ${{ secrets.TWITTER_API_KEY }}
@@ -50,15 +63,19 @@ jobs:
           TWITTER_ACCESS_TOKEN: ${{ secrets.TWITTER_ACCESS_TOKEN }}
           TWITTER_ACCESS_SECRET: ${{ secrets.TWITTER_ACCESS_SECRET }}
         run: |
-          ARGS="--icp config/icp.json"
-          if [ "${{ github.event.inputs.platform }}" != "both" ] && [ -n "${{ github.event.inputs.platform }}" ]; then
-            if [ "${{ github.event.inputs.platform }}" = "linkedin" ]; then ARGS="$ARGS --skip-x"; fi
-            if [ "${{ github.event.inputs.platform }}" = "x" ]; then ARGS="$ARGS --skip-linkedin"; fi
+          MODE="${{ github.event.inputs.mode }}"
+          PLATFORM="${{ github.event.inputs.platform }}"
+          INDUSTRIES="${{ github.event.inputs.industries }}"
+          COUNTRIES="${{ github.event.inputs.countries }}"
+          ROLES="${{ github.event.inputs.roles }}"
+
+          ARGS="--mode ${MODE:-icp} --platform ${PLATFORM:-both}"
+
+          if [ "${MODE}" = "custom" ]; then
+            ARGS="$ARGS --industries \"${INDUSTRIES}\" --countries \"${COUNTRIES:-us}\" --roles \"${ROLES}\""
           fi
-          if [ "${{ github.event.inputs.tier }}" != "all" ] && [ -n "${{ github.event.inputs.tier }}" ]; then
-            ARGS="$ARGS --tier ${{ github.event.inputs.tier }}"
-          fi
-          python3 scripts/discover_batch.py $ARGS
+
+          eval python3 scripts/discover_batch.py $ARGS
 
       - name: Push updated leads to Redis
         env:
