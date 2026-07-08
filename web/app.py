@@ -1054,6 +1054,74 @@ def get_goals_today():
     return jsonify(completions.get(today_str, {}))
 
 
+@app.route('/api/trigger-discovery', methods=['POST'])
+def trigger_discovery():
+    token = _dotenv('GITHUB_PAT')
+    repo  = _dotenv('GITHUB_REPO')
+    if not token or not repo:
+        return jsonify({'error': 'GITHUB_PAT and GITHUB_REPO not set in env vars'}), 500
+
+    data     = request.json or {}
+    platform = data.get('platform', 'both')
+    tier     = data.get('tier', 'all')
+
+    payload = {
+        'ref': 'main',
+        'inputs': {'platform': platform, 'tier': str(tier)},
+    }
+    import urllib.request as ur
+    req = ur.Request(
+        f'https://api.github.com/repos/{repo}/actions/workflows/discover.yml/dispatches',
+        data=json.dumps(payload).encode(),
+        headers={
+            'Authorization': f'Bearer {token}',
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json',
+        },
+        method='POST',
+    )
+    try:
+        with ur.urlopen(req, timeout=10):
+            pass  # 204 No Content on success
+        return jsonify({'triggered': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/discovery-status')
+def discovery_status():
+    token = _dotenv('GITHUB_PAT')
+    repo  = _dotenv('GITHUB_REPO')
+    if not token or not repo:
+        return jsonify({'configured': False})
+
+    import urllib.request as ur
+    req = ur.Request(
+        f'https://api.github.com/repos/{repo}/actions/workflows/discover.yml/runs?per_page=1',
+        headers={
+            'Authorization': f'Bearer {token}',
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+        },
+    )
+    try:
+        with ur.urlopen(req, timeout=10) as r:
+            runs = json.loads(r.read()).get('workflow_runs', [])
+        if not runs:
+            return jsonify({'configured': True, 'status': 'never_run'})
+        run = runs[0]
+        return jsonify({
+            'configured': True,
+            'status':     run['status'],
+            'conclusion': run.get('conclusion'),
+            'created_at': run['created_at'],
+            'run_url':    run['html_url'],
+        })
+    except Exception as e:
+        return jsonify({'configured': True, 'error': str(e)}), 500
+
+
 @app.route('/api/generate', methods=['POST'])
 def generate_leads():
     if VERCEL:

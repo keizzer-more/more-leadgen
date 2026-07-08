@@ -1505,29 +1505,45 @@ td { padding: 12px 16px; vertical-align: middle; }
 <!-- ══════════ GENERATE MODAL ══════════ -->
 <div class="modal-backdrop" x-show="showGenerateModal" x-cloak @click.self="showGenerateModal = false">
   <div class="modal" style="max-width:420px">
-    <div class="modal-title">Generate Leads</div>
+    <div class="modal-title">Run Lead Discovery</div>
 
-    <div class="modal-section-label">Platform</div>
-    <div class="pill-toggle" style="margin-bottom:14px">
-      <button class="pill-toggle-btn" :class="generateForm.platform === 'linkedin' ? 'active' : ''" @click="generateForm.platform = 'linkedin'">LinkedIn</button>
-      <button class="pill-toggle-btn" :class="generateForm.platform === 'x' ? 'active' : ''" @click="generateForm.platform = 'x'">X</button>
-      <button class="pill-toggle-btn" :class="generateForm.platform === 'both' ? 'active' : ''" @click="generateForm.platform = 'both'">Both</button>
+    <div x-show="!generateSuccess">
+      <div class="modal-section-label">Platform</div>
+      <div class="pill-toggle" style="margin-bottom:14px">
+        <button class="pill-toggle-btn" :class="generateForm.platform === 'linkedin' ? 'active' : ''" @click="generateForm.platform = 'linkedin'">LinkedIn</button>
+        <button class="pill-toggle-btn" :class="generateForm.platform === 'x' ? 'active' : ''" @click="generateForm.platform = 'x'">X</button>
+        <button class="pill-toggle-btn" :class="generateForm.platform === 'both' ? 'active' : ''" @click="generateForm.platform = 'both'">Both</button>
+      </div>
+
+      <div class="modal-section-label">ICP Tier</div>
+      <div class="pill-toggle" style="margin-bottom:14px">
+        <button class="pill-toggle-btn" :class="generateForm.tier === '1' ? 'active' : ''" @click="generateForm.tier = '1'">Tier 1 Only</button>
+        <button class="pill-toggle-btn" :class="generateForm.tier === '12' ? 'active' : ''" @click="generateForm.tier = '12'">Tier 1 + 2</button>
+        <button class="pill-toggle-btn" :class="generateForm.tier === 'all' ? 'active' : ''" @click="generateForm.tier = 'all'">All Tiers</button>
+      </div>
+
+      <div class="modal-note">Runs on GitHub Actions (~2 min). Leads auto-sync to the app when done.</div>
     </div>
 
-    <div class="modal-section-label">ICP Tier</div>
-    <div class="pill-toggle" style="margin-bottom:14px">
-      <button class="pill-toggle-btn" :class="generateForm.tier === 'tier1' ? 'active' : ''" @click="generateForm.tier = 'tier1'">Tier 1 Only</button>
-      <button class="pill-toggle-btn" :class="generateForm.tier === 'tier12' ? 'active' : ''" @click="generateForm.tier = 'tier12'">Tier 1 + 2</button>
-      <button class="pill-toggle-btn" :class="generateForm.tier === 'all' ? 'active' : ''" @click="generateForm.tier = 'all'">All Tiers</button>
+    <!-- Running state -->
+    <div x-show="generateSuccess" style="text-align:center;padding:16px 0">
+      <div style="font-size:22px;margin-bottom:10px" x-text="discoveryStatus.status === 'completed' ? (discoveryStatus.conclusion === 'success' ? '✅' : '❌') : '⚙️'"></div>
+      <div style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px"
+           x-text="discoveryStatus.status === 'in_progress' ? 'Running on GitHub Actions…' : discoveryStatus.status === 'queued' ? 'Queued — starting shortly…' : discoveryStatus.conclusion === 'success' ? 'Discovery complete!' : discoveryStatus.conclusion ? 'Run ' + discoveryStatus.conclusion : 'Triggered!'">
+      </div>
+      <div style="font-size:12px;color:var(--gray)" x-show="discoveryStatus.status !== 'completed'">Takes ~2 minutes. This dialog will update automatically.</div>
+      <div style="font-size:12px;color:var(--green)" x-show="discoveryStatus.conclusion === 'success'">New leads synced to your dashboard. Refresh the leads list.</div>
+      <a x-show="discoveryStatus.run_url" :href="discoveryStatus.run_url" target="_blank"
+         style="display:inline-block;margin-top:10px;font-size:11px;color:var(--green)">View run on GitHub ↗</a>
     </div>
-
-    <div class="modal-note">Runs discover_batch.py in background. Completes in ~90 seconds. Local only — not available on Vercel.</div>
-
-    <div class="modal-success" x-show="generateSuccess">Generation started — check back in 90s</div>
 
     <div class="modal-actions">
-      <button class="btn-cancel" @click="showGenerateModal = false; generateSuccess = false">Cancel</button>
-      <button class="btn-submit" @click="submitGenerate()" x-show="!generateSuccess">START GENERATION</button>
+      <button class="btn-cancel" @click="showGenerateModal = false; generateSuccess = false; stopDiscoveryPoll()">
+        <span x-text="generateSuccess && discoveryStatus.conclusion === 'success' ? 'Close' : 'Cancel'"></span>
+      </button>
+      <button class="btn-submit" @click="submitGenerate()" x-show="!generateSuccess">RUN DISCOVERY</button>
+      <button class="btn-submit" @click="loadLeads(1); showGenerateModal = false; generateSuccess = false; stopDiscoveryPoll()"
+              x-show="discoveryStatus.conclusion === 'success'" style="background:#2bb6a0">Refresh Leads</button>
     </div>
   </div>
 </div>
@@ -1771,6 +1787,8 @@ function app() {
     showAddPostModal: false,
     showAddLeadModal: false,
     generateSuccess: false,
+    discoveryStatus: {},
+    _discoveryPollTimer: null,
     newLog: { lead_name: '', platform: 'linkedin', action_type: 'comment', copy_used: '' },
     generateForm: { platform: 'both', tier: 'all' },
     newPost: { platform: 'linkedin', type: 'post', content_preview: '', url: '', associated_lead: '', date: new Date().toISOString().slice(0,10), views: '', likes: '', replies: '', retweets: '', topic: '', pain_point: '' },
@@ -2374,15 +2392,45 @@ function app() {
     },
 
     async submitGenerate() {
-      if (this.isVercel) { this.toast('Lead generation runs scripts on your Mac — open the app locally', 'warn'); return }
       try {
-        await fetch('/api/generate', {
+        const res = await fetch('/api/trigger-discovery', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(this.generateForm),
+          body: JSON.stringify({
+            platform: this.generateForm.platform,
+            tier: this.generateForm.tier,
+          }),
         })
-      } catch(e) {}
+        const data = await res.json()
+        if (data.error) { this.toast('Could not trigger: ' + data.error, 'warn'); return }
+      } catch(e) { this.toast('Error: ' + e.message, 'warn'); return }
       this.generateSuccess = true
+      this.discoveryStatus = { status: 'queued' }
+      this.startDiscoveryPoll()
+    },
+
+    startDiscoveryPoll() {
+      this.stopDiscoveryPoll()
+      const poll = async () => {
+        try {
+          const res = await fetch('/api/discovery-status')
+          const data = await res.json()
+          if (data.configured) this.discoveryStatus = data
+          if (data.status === 'completed') {
+            this.stopDiscoveryPoll()
+            if (data.conclusion === 'success') {
+              await this.loadLeads(1)
+              await this.loadAnalytics()
+            }
+          }
+        } catch(e) {}
+      }
+      poll()
+      this._discoveryPollTimer = setInterval(poll, 6000)
+    },
+
+    stopDiscoveryPoll() {
+      if (this._discoveryPollTimer) { clearInterval(this._discoveryPollTimer); this._discoveryPollTimer = null }
     },
 
     buildTimeline() {
