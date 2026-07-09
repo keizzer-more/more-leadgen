@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request, render_template
-import json, re, os, subprocess, threading
+import json, re, os, subprocess, threading, uuid
+from urllib.parse import unquote
 from pathlib import Path
 from collections import Counter
 from datetime import datetime, date
@@ -45,6 +46,9 @@ STORE_FILES = {
     'manual_posts':  ('manual-posts.json', 'list'),
     'liked_posts':   ('liked-posts.json', 'list'),
     'intel_answers': ('intel-answers.json', 'dict'),
+    'insight_log':   ('insight-log.json', 'list'),
+    'trash_leads':   ('trash-leads.json', 'list'),
+    'trash_posts':   ('trash-posts.json', 'list'),
 }
 
 
@@ -118,19 +122,33 @@ def save_store(name, data):
         raise cloud_err          # on Vercel there is no file fallback — surface the failure
 
 
-def load_leads():        return load_store('leads')
-def save_leads(x):       save_store('leads', x)
-def load_engagements():  return load_store('engagements')
-def save_engagements(x): save_store('engagements', x)
-def load_goals():        return load_store('goals')
-def save_goals(x):       save_store('goals', x)
+def load_leads():           return load_store('leads')
+def save_leads(x):          save_store('leads', x)
+def load_engagements():     return load_store('engagements')
+def save_engagements(x):    save_store('engagements', x)
+def load_goals():           return load_store('goals')
+def save_goals(x):          save_store('goals', x)
+def load_trash_leads():     return load_store('trash_leads')
+def save_trash_leads(x):    save_store('trash_leads', x)
+def load_trash_posts():     return load_store('trash_posts')
+def save_trash_posts(x):    save_store('trash_posts', x)
 
 
 def clean_name(s):
     return re.sub(r'[‏​ ‎]', '', s or '').strip()
 
 
-STATUS_ORDER = {'priority': 0, 'warm': 1, 'engaged': 2, 'following': 3, 'new': 4, 'converted': 5, 'skipped': 6}
+def norm_name(s):
+    """URL-decode then clean -- handles both decoded and raw URL params."""
+    return clean_name(unquote(s or ''))
+
+
+STATUS_ORDER = {
+    'booked': 0, 'hot': 0, 'priority': 0,
+    'warm': 1, 'engaging': 2, 'engaged': 2,
+    'following': 3, 'cold': 4, 'new': 4,
+    'converted': 5, 'lost': 6, 'skipped': 6,
+}
 
 
 def days_since(lead, today=None):
@@ -158,7 +176,7 @@ def load_topics():
 def add_cors(response):
     response.headers['Access-Control-Allow-Origin'] = '*'
     response.headers['Access-Control-Allow-Headers'] = 'Content-Type'
-    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, OPTIONS'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS'
     return response
 
 
@@ -414,14 +432,14 @@ def sync_leads_from_sheets():
 @app.route('/api/leads/<path:raw_name>', methods=['GET'])
 def get_lead(raw_name):
     leads = load_leads()
-    name  = clean_name(raw_name)
-    lead  = next((l for l in leads if clean_name(l.get('name', '')) == name), None)
+    name  = norm_name(raw_name)
+    lead  = next((l for l in leads if norm_name(l.get('name', '')) == name), None)
     if not lead:
         return jsonify({'error': 'Not found'}), 404
     lead = dict(lead)
     lead['name'] = clean_name(lead.get('name', ''))
     engs = load_engagements()
-    lead['engagements'] = [e for e in engs if clean_name(e.get('lead_name', '')) == name]
+    lead['engagements'] = [e for e in engs if norm_name(e.get('lead_name', '')) == name]
     return jsonify(lead)
 
 
@@ -430,8 +448,8 @@ def update_lead(raw_name):
     if VERCEL and not CLOUD:
         return jsonify(READ_ONLY_ERROR), 403
     leads = load_leads()
-    name  = clean_name(raw_name)
-    idx   = next((i for i, l in enumerate(leads) if clean_name(l.get('name', '')) == name), None)
+    name  = norm_name(raw_name)
+    idx   = next((i for i, l in enumerate(leads) if norm_name(l.get('name', '')) == name), None)
     if idx is None:
         return jsonify({'error': 'Not found'}), 404
     data = request.json or {}
@@ -444,9 +462,99 @@ def update_lead(raw_name):
     return jsonify(result)
 
 
+@app.route('/api/leads/<path:raw_name>', methods=['DELETE'])
+def delete_lead(raw_name):
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    leads = load_leads()
+    name  = norm_name(raw_name)
+    trash = load_trash_leads()
+    deleted = [l for l in leads if norm_name(l.get('name', '')) == name]
+    if not deleted:
+        return jsonify({'error': 'Not found'}), 404
+    # Soft-delete: move to trash with timestamp
+    for d in deleted:
+        d['_deleted_at'] = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+    trash.extend(deleted)
+    save_trash_leads(trash)
+    leads = [l for l in leads if norm_name(l.get('name', '')) != name]
+    save_leads(leads)
+    engs = load_engagements()
+    engs = [e for e in engs if norm_name(e.get('lead_name', '')) != name]
+    save_engagements(engs)
+    return jsonify({'deleted': True, 'removed': len(deleted), 'total': len(leads)})
+
+
 @app.route('/api/leads/<path:raw_name>', methods=['OPTIONS'])
 def lead_options(raw_name):
     return '', 204
+
+
+@app.route('/api/trash', methods=['GET'])
+def get_trash():
+    return jsonify({
+        'leads': load_trash_leads(),
+        'posts': load_trash_posts(),
+    })
+
+
+@app.route('/api/trash/leads/<path:raw_name>/restore', methods=['POST'])
+def restore_trash_lead(raw_name):
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    name  = norm_name(raw_name)
+    trash = load_trash_leads()
+    to_restore = [l for l in trash if norm_name(l.get('name', '')) == name]
+    if not to_restore:
+        return jsonify({'error': 'Not found in trash'}), 404
+    trash = [l for l in trash if norm_name(l.get('name', '')) != name]
+    save_trash_leads(trash)
+    leads = load_leads()
+    for l in to_restore:
+        l.pop('_deleted_at', None)
+    leads.extend(to_restore)
+    save_leads(leads)
+    return jsonify({'restored': len(to_restore)})
+
+
+@app.route('/api/trash/leads/<path:raw_name>', methods=['DELETE'])
+def purge_trash_lead(raw_name):
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    name  = norm_name(raw_name)
+    trash = load_trash_leads()
+    before = len(trash)
+    trash = [l for l in trash if norm_name(l.get('name', '')) != name]
+    save_trash_leads(trash)
+    return jsonify({'purged': before - len(trash)})
+
+
+@app.route('/api/trash/posts/<path:post_id>/restore', methods=['POST'])
+def restore_trash_post(post_id):
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    trash = load_trash_posts()
+    idx = next((i for i, p in enumerate(trash) if p.get('_id') == post_id), None)
+    if idx is None:
+        return jsonify({'error': 'Not found in trash'}), 404
+    post = trash.pop(idx)
+    save_trash_posts(trash)
+    post.pop('_deleted_at', None)
+    posts = load_manual_posts()
+    posts.append(post)
+    save_manual_posts(posts)
+    return jsonify({'restored': True})
+
+
+@app.route('/api/trash/posts/<path:post_id>', methods=['DELETE'])
+def purge_trash_post(post_id):
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    trash = load_trash_posts()
+    before = len(trash)
+    trash = [p for p in trash if p.get('_id') != post_id]
+    save_trash_posts(trash)
+    return jsonify({'purged': before - len(trash)})
 
 
 @app.route('/api/engagements', methods=['GET'])
@@ -808,6 +916,7 @@ def add_my_activity():
     data = request.json or {}
     posts = load_manual_posts()
     entry = {
+        '_id':              str(uuid.uuid4()),
         '_platform':        data.get('platform', 'linkedin'),
         '_manual':          True,
         'date':             data.get('date', datetime.now().strftime('%Y-%m-%d')),
@@ -819,10 +928,49 @@ def add_my_activity():
         'replies':          int(data.get('replies', 0) or 0),
         'retweets':         int(data.get('retweets', 0) or 0),
         'associated_lead':  data.get('associated_lead', ''),
+        'topic':            data.get('topic', ''),
+        'pain_point':       data.get('pain_point', ''),
     }
     posts.append(entry)
     save_manual_posts(posts)
     return jsonify(entry), 201
+
+
+@app.route('/api/my-activity/<path:post_id>', methods=['PATCH', 'DELETE', 'OPTIONS'])
+def manage_activity_post(post_id):
+    if request.method == 'OPTIONS':
+        return '', 204
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    posts = load_manual_posts()
+    idx = next((i for i, p in enumerate(posts) if p.get('_id') == post_id), None)
+    if request.method == 'DELETE':
+        if idx is None:
+            return jsonify({'error': 'Not found'}), 404
+        post = posts.pop(idx)
+        save_manual_posts(posts)
+        # Soft-delete: move to trash
+        post['_deleted_at'] = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+        trash = load_trash_posts()
+        trash.append(post)
+        save_trash_posts(trash)
+        return jsonify({'deleted': True})
+    # PATCH
+    if idx is None:
+        return jsonify({'error': 'Not found'}), 404
+    data = request.json or {}
+    for field in ('content_preview', 'url', 'views', 'likes', 'replies', 'retweets',
+                  'topic', 'pain_point', 'date', 'type', '_platform', 'associated_lead'):
+        if field in data:
+            posts[idx][field] = data[field]
+    for num_field in ('views', 'likes', 'replies', 'retweets'):
+        if num_field in posts[idx]:
+            try:
+                posts[idx][num_field] = int(posts[idx][num_field] or 0)
+            except (ValueError, TypeError):
+                posts[idx][num_field] = 0
+    save_manual_posts(posts)
+    return jsonify(posts[idx])
 
 
 @app.route('/api/leads', methods=['POST'])
@@ -902,11 +1050,7 @@ def _apify_google_search(query, timeout=90):
 
 
 def _classify_lead(name, title, company, bio):
-    """Optional: classify industry/tier/region with a quick Claude call. Fails silently."""
-    api_key = get_anthropic_key()
-    if not api_key:
-        return {}
-    import urllib.request
+    """Optional: classify industry/tier/region with a quick LLM call. Fails silently."""
     prompt = (
         'Classify this professional into an industry category. Person: ' + name
         + ' | Title: ' + title + ' | Company: ' + company + ' | Bio: ' + bio[:500]
@@ -915,18 +1059,7 @@ def _classify_lead(name, title, company, bio):
         + '\nReturn ONLY JSON: {"industry": "...", "region": "..."}'
     )
     try:
-        req = urllib.request.Request(
-            'https://api.anthropic.com/v1/messages',
-            data=json.dumps({'model': 'claude-haiku-4-5-20251001', 'max_tokens': 200,
-                             'messages': [{'role': 'user', 'content': prompt}]}).encode(),
-            headers={'Content-Type': 'application/json', 'x-api-key': api_key,
-                     'anthropic-version': '2023-06-01'})
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            body = json.loads(resp.read())
-        text = body['content'][0]['text'].strip()
-        if text.startswith('```'):
-            text = re.sub(r'^```(json)?\s*|\s*```$', '', text)
-        return json.loads(text)
+        return _extract_json(llm_call(prompt, max_tokens=200))
     except Exception:
         return {}
 
@@ -1214,6 +1347,40 @@ def get_intel():
     })
 
 
+@app.route('/api/insights', methods=['GET'])
+def get_insight_log():
+    from datetime import timedelta
+    try:
+        days = int(request.args.get('days', 30))
+    except Exception:
+        days = 30
+    cutoff = (date.today() - timedelta(days=days)).isoformat()
+    log = load_store('insight_log')
+    recent = [e for e in log if e.get('date', '') >= cutoff]
+    recent.sort(key=lambda e: e.get('date', ''), reverse=True)
+    return jsonify(recent)
+
+
+@app.route('/api/insights', methods=['POST'])
+def save_insight_entry():
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    data = request.json or {}
+    question = (data.get('question') or '').strip()
+    answer = (data.get('answer') or '').strip()
+    if not question or not answer:
+        return jsonify({'error': 'question and answer required'}), 400
+    log = load_store('insight_log')
+    today_str = date.today().isoformat()
+    existing = next((e for e in log if e.get('date') == today_str and e.get('question') == question), None)
+    if existing:
+        existing['answer'] = answer
+    else:
+        log.append({'date': today_str, 'question': question, 'answer': answer})
+    save_store('insight_log', log)
+    return jsonify({'ok': True, 'total': len(log)})
+
+
 @app.route('/api/intel/run', methods=['POST'])
 def run_intel_search():
     """Live market research: Claude + web search answers a category's questions."""
@@ -1223,20 +1390,21 @@ def run_intel_search():
     if not category or not questions:
         return jsonify({'error': 'category and questions required'}), 400
 
-    api_key = get_anthropic_key()
-    if not api_key:
-        return jsonify({'error': 'ANTHROPIC_API_KEY not set. Add it to your .env, then restart.'}), 500
-
     leads = load_leads()
     industry_counts = Counter(l.get('industry', '') for l in leads if l.get('industry') and l.get('industry') != 'Unknown')
     top_inds = ', '.join(f'{k} ({v})' for k, v in industry_counts.most_common(6))
+
+    # Keizzer's own field notes make the research sharper
+    notes = load_store('insight_log')[-15:]
+    field_notes = '\n'.join(f"- [{e.get('date','')}] {e.get('question','')} → {e.get('answer','')}" for e in notes)
 
     prompt = (
         "You are a sharp market research analyst for More (morestaffing.co), a staffing company placing global/offshore "
         "talent with founders and COOs at growing companies (15-40 employees). Tier 1 industries: DTC/Ecommerce, Marketing "
         "Agencies, Finance/Accounting/CPA firms, Licensing & Consumer Products, Professional Services, Healthcare Admin.\n"
-        "Current lead pipeline by industry: " + (top_inds or 'n/a') + ".\n\n"
-        "Answer each research question below with current, specific, actionable intelligence. Use web search for anything "
+        "Current lead pipeline by industry: " + (top_inds or 'n/a') + ".\n"
+        + ("Keizzer's own recent field observations from engaging his ICP:\n" + field_notes + "\n" if field_notes else "")
+        + "\nAnswer each research question below with current, specific, actionable intelligence. Search the web for anything "
         "requiring market data, trends, or competitor info. 2-4 sentences per answer. Concrete numbers and named examples "
         "beat generalities. No fluff, no hedging.\n\nQuestions:\n"
         + '\n'.join(f'{i+1}. {q}' for i, q in enumerate(questions))
@@ -1244,25 +1412,8 @@ def run_intel_search():
         'with one entry per question, same order.'
     )
 
-    import urllib.request
-    req = urllib.request.Request(
-        'https://api.anthropic.com/v1/messages',
-        data=json.dumps({
-            'model': 'claude-sonnet-4-5',
-            'max_tokens': 4000,
-            'tools': [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}],
-            'messages': [{'role': 'user', 'content': prompt}],
-        }).encode(),
-        headers={'Content-Type': 'application/json', 'x-api-key': api_key, 'anthropic-version': '2023-06-01'},
-    )
     try:
-        with urllib.request.urlopen(req, timeout=300) as resp:
-            body = json.loads(resp.read())
-        text = ''.join(b.get('text', '') for b in body.get('content', []) if b.get('type') == 'text').strip()
-        if text.startswith('```'):
-            text = re.sub(r'^```(json)?\s*|\s*```$', '', text)
-        start = text.find('{')
-        result = json.loads(text[start:]) if start >= 0 else {}
+        result = _extract_json(llm_call(prompt, max_tokens=4000, search=True))
         answers = result.get('answers', [])
         if not answers:
             return jsonify({'error': 'No answers returned — try again.'}), 500
@@ -1502,6 +1653,67 @@ def get_anthropic_key():
     return _dotenv('ANTHROPIC_API_KEY')
 
 
+NO_KEY_ERROR = (
+    'No AI key configured. Free fix: get a key at console.groq.com/keys (free, no card), '
+    'then add GROQ_API_KEY=gsk_... to your .env locally AND to Vercel → Settings → Environment Variables, then redeploy.'
+)
+
+
+def _extract_json(text):
+    text = (text or '').strip()
+    if text.startswith('```'):
+        text = re.sub(r'^```(json)?\s*|\s*```$', '', text).strip()
+    start = text.find('{')
+    end = text.rfind('}')
+    if start < 0 or end <= start:
+        raise ValueError('No JSON in model response')
+    return json.loads(text[start:end + 1])
+
+
+def llm_call(prompt, max_tokens=1500, search=False):
+    """Provider chain: Groq (free tier) first, Anthropic as fallback.
+    search=True uses groq/compound (built-in web search) or Anthropic's web_search tool."""
+    import urllib.request
+    groq_key = _dotenv('GROQ_API_KEY')
+    anthropic_key = _dotenv('ANTHROPIC_API_KEY')
+
+    if groq_key:
+        model = 'groq/compound' if search else 'llama-3.3-70b-versatile'
+        payload = {
+            'model': model,
+            'max_tokens': min(max_tokens, 8192),
+            'messages': [{'role': 'user', 'content': prompt}],
+        }
+        req = urllib.request.Request(
+            'https://api.groq.com/openai/v1/chat/completions',
+            data=json.dumps(payload).encode(),
+            headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groq_key},
+        )
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            body = json.loads(resp.read())
+        return body['choices'][0]['message'].get('content') or ''
+
+    if anthropic_key:
+        payload = {
+            'model': 'claude-sonnet-4-5',
+            'max_tokens': max_tokens,
+            'messages': [{'role': 'user', 'content': prompt}],
+        }
+        if search:
+            payload['tools'] = [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6}]
+        req = urllib.request.Request(
+            'https://api.anthropic.com/v1/messages',
+            data=json.dumps(payload).encode(),
+            headers={'Content-Type': 'application/json', 'x-api-key': anthropic_key,
+                     'anthropic-version': '2023-06-01'},
+        )
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            body = json.loads(resp.read())
+        return ''.join(b.get('text', '') for b in body.get('content', []) if b.get('type') == 'text')
+
+    raise RuntimeError(NO_KEY_ERROR)
+
+
 VOICE_RULES = """You write social posts as Keizzer Alvarez, founder of More (a staffing company). Voice rules, non-negotiable:
 - Direct and warm. Founder-to-founder. States opinions plainly, no hedging ("I believe", "it seems").
 - NO em dashes. Ever. Use commas or short sentences.
@@ -1563,10 +1775,6 @@ def generate_social_posts():
     if not thought:
         return jsonify({'error': 'Share a thought first.'}), 400
 
-    api_key = get_anthropic_key()
-    if not api_key:
-        return jsonify({'error': 'ANTHROPIC_API_KEY not set. Add it to your .env file (get a key at console.anthropic.com), then restart the app.'}), 500
-
     prompt = (
         VOICE_RULES
         + _liked_style_block()
@@ -1579,31 +1787,14 @@ def generate_social_posts():
         + '"x_posts": ["x post 1", "x post 2", "x post 3"]}'
     )
 
-    import urllib.request
-    req = urllib.request.Request(
-        'https://api.anthropic.com/v1/messages',
-        data=json.dumps({
-            'model': 'claude-sonnet-4-5',
-            'max_tokens': 1500,
-            'messages': [{'role': 'user', 'content': prompt}],
-        }).encode(),
-        headers={
-            'Content-Type': 'application/json',
-            'x-api-key': api_key,
-            'anthropic-version': '2023-06-01',
-        },
-    )
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            body = json.loads(resp.read())
-        text = body['content'][0]['text'].strip()
-        if text.startswith('```'):
-            text = re.sub(r'^```(json)?\s*|\s*```$', '', text)
-        result = json.loads(text)
+        result = _extract_json(llm_call(prompt, max_tokens=1500))
         result['id'] = 'gen-' + datetime.now().strftime('%H%M%S')
         result['archetype'] = 'generated'
         result['archetype_label'] = 'Your Idea'
         return jsonify(result)
+    except RuntimeError as e:
+        return jsonify({'error': str(e)}), 500
     except Exception as e:
         return jsonify({'error': 'Generation failed: ' + str(e)}), 500
 
