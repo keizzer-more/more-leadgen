@@ -3295,7 +3295,7 @@ function app() {
         this.closeDrawer()
         await this.loadLeads(1)
         await this.loadAnalytics()
-        this.trash.leads = [...this.trash.leads.filter(l => (l.name||'').trim() !== name.trim()), ...((await (await fetch('/api/trash')).json()).leads || [])]
+        await this.loadTrash()
         this.toastUndo(name + ' deleted', async () => {
           await fetch('/api/trash/leads/' + encodeURIComponent(name) + '/restore', { method: 'POST' })
           await this.loadLeads(1)
