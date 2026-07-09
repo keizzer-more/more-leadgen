@@ -54,8 +54,7 @@ jobs:
 
       - name: Run discovery
         env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          GOOGLE_CSE_ID: ${{ secrets.GOOGLE_CSE_ID }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           GOOGLE_SERVICE_ACCOUNT_FILE: config/service-account.json
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           TWITTER_API_KEY: ${{ secrets.TWITTER_API_KEY }}

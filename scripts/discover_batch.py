@@ -31,8 +31,7 @@ from datetime import date
 PROJECT_ROOT    = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 LEADS_FILE      = os.path.join(PROJECT_ROOT, "data/leads.json")
 SHEETS_SH       = os.path.join(PROJECT_ROOT, "scripts/sheets.sh")
-GOOGLE_API_KEY  = os.environ.get("GOOGLE_API_KEY", "")
-GOOGLE_CSE_ID   = os.environ.get("GOOGLE_CSE_ID", "")
+SERPER_API_KEY  = os.environ.get("SERPER_API_KEY", "")
 SA_FILE         = os.environ.get("GOOGLE_SERVICE_ACCOUNT_FILE", "")
 SHEETS_BASE     = "https://sheets.googleapis.com/v4/spreadsheets"
 
@@ -78,24 +77,24 @@ TITLE_WORDS_RE = re.compile(
 # Apify helpers
 # ---------------------------------------------------------------------------
 
-def cse_search(query):
-    """Run one Google Custom Search query. Returns list of {url, title, description}."""
-    params = urllib.parse.urlencode({
-        "key": GOOGLE_API_KEY,
-        "cx":  GOOGLE_CSE_ID,
-        "q":   query,
-        "num": 10,
-    })
-    url = f"https://www.googleapis.com/customsearch/v1?{params}"
+def serper_search(query):
+    """Run one Serper.dev Google search query. Returns list of {url, title, description}."""
+    payload = json.dumps({"q": query, "num": 10}).encode()
+    req = urllib.request.Request(
+        "https://google.serper.dev/search",
+        data=payload,
+        headers={"X-API-KEY": SERPER_API_KEY, "Content-Type": "application/json"},
+        method="POST",
+    )
     try:
-        with urllib.request.urlopen(url, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             data = json.loads(r.read())
         return [
             {"url": item["link"], "title": item["title"], "description": item.get("snippet", "")}
-            for item in data.get("items", [])
+            for item in data.get("organic", [])
         ]
     except Exception as e:
-        print(f"  CSE error for '{query[:60]}': {e}", file=sys.stderr)
+        print(f"  Serper error for '{query[:60]}': {e}", file=sys.stderr)
         return []
 
 
@@ -426,8 +425,8 @@ def main():
     elif args.platform == "x":
         args.skip_linkedin = True
 
-    if not GOOGLE_API_KEY or not GOOGLE_CSE_ID:
-        sys.exit("GOOGLE_API_KEY and GOOGLE_CSE_ID must be set")
+    if not SERPER_API_KEY:
+        sys.exit("SERPER_API_KEY must be set")
 
     with open(LEADS_FILE) as f:
         existing_leads = json.load(f)
@@ -481,7 +480,7 @@ def main():
     start_time   = time.time()
 
     def _search(q, ind, sid, is_li):
-        results = cse_search(q)
+        results = serper_search(q)
         return parse_linkedin_results(results, ind, sid) if is_li else parse_x_results(results, ind, sid)
 
     print(f"\nRunning {len(all_tasks)} CSE queries in parallel...", flush=True)
