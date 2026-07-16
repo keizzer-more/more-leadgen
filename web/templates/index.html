@@ -1531,7 +1531,10 @@ td { padding: 12px 16px; vertical-align: middle; }
       <!-- Bio -->
       <div x-show="drawer.lead?.notes">
         <div class="drawer-section-label">Discovery Notes</div>
-        <div class="bio-text" x-text="drawer.lead?.notes"></div>
+        <div class="bio-text" x-text="(drawer.lead?.notes || '').replace(/\s*\.\.\.\s*$/, '')"></div>
+        <div x-show="drawer.lead?.linkedin_url && (drawer.lead?.notes || '').trimEnd().endsWith('...')" style="font-size:11px;margin-top:4px;color:var(--gray)">
+          Bio was truncated — <a :href="drawer.lead?.linkedin_url" target="_blank" style="color:var(--green)">view full profile on LinkedIn →</a>
+        </div>
       </div>
 
       <!-- Full Engagement Timeline -->
@@ -2916,6 +2919,22 @@ function app() {
         this.showEditLinks = false
         this.editLinks = { linkedin_url: lead.linkedin_url || '', x_url: lead.x_url || '', email: lead.email || '' }
         this.quickLog = { action_type: 'comment', copy_used: '', platform: lead.linkedin_url ? 'linkedin' : (lead.x_url ? 'x' : 'linkedin') }
+        // Auto-enrich truncated bios in the background
+        if ((lead.notes || '').trimEnd().endsWith('...')) {
+          this.enrichLeadBio(name)
+        }
+      } catch(e) {}
+    },
+
+    async enrichLeadBio(name) {
+      try {
+        const res = await fetch('/api/leads/' + encodeURIComponent(name) + '/enrich', { method: 'POST' })
+        if (!res.ok) return
+        const data = await res.json()
+        if (data.enriched && data.notes && this.drawer.lead?.name === name) {
+          this.drawer.lead.notes = data.notes
+          this.drawer.notes = data.notes
+        }
       } catch(e) {}
     },
 

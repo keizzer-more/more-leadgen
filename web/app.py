@@ -485,6 +485,58 @@ def delete_lead(raw_name):
     return jsonify({'deleted': True, 'removed': len(deleted), 'total': len(leads)})
 
 
+@app.route('/api/leads/<path:raw_name>/enrich', methods=['POST'])
+def enrich_lead_bio(raw_name):
+    """Re-scrape and expand a truncated lead bio using LLM synthesis."""
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    leads = load_leads()
+    name  = norm_name(raw_name)
+    idx   = next((i for i, l in enumerate(leads) if norm_name(l.get('name', '')) == name), None)
+    if idx is None:
+        return jsonify({'error': 'Not found'}), 404
+
+    lead = leads[idx]
+    person_name = clean_name(lead.get('name', ''))
+    company     = lead.get('company', '')
+    title       = lead.get('title', '')
+    linkedin_url = lead.get('linkedin_url', '')
+
+    snippets = []
+    try:
+        query = f'"{person_name}" {company} site:linkedin.com/in' if linkedin_url else f'"{person_name}" {company} {title}'
+        results = _apify_google_search(query, timeout=60)
+        for r in results[:5]:
+            desc = (r.get('description') or '').strip()
+            if desc and person_name.split()[0].lower() in desc.lower():
+                snippets.append(desc)
+    except Exception:
+        pass  # enrichment best-effort
+
+    if not snippets:
+        return jsonify({'notes': lead.get('notes', ''), 'enriched': False})
+
+    existing = lead.get('notes', '')
+    prompt = (
+        f"Write a complete 2-4 sentence professional bio for {person_name}, {title} at {company}. "
+        f"Use only the information in these search snippets — do not invent facts:\n\n"
+        + '\n'.join(f'- {s}' for s in snippets)
+        + '\n\nExisting partial bio (may be truncated): ' + existing
+        + '\n\nReturn ONLY the bio text, no quotes, no labels.'
+    )
+    try:
+        bio = llm_call(prompt, max_tokens=300)
+        bio = bio.strip().strip('"').strip()
+        if bio:
+            leads[idx]['notes'] = bio
+            save_leads(leads)
+            return jsonify({'notes': bio, 'enriched': True})
+    except Exception:
+        pass
+
+    return jsonify({'notes': existing, 'enriched': False})
+
+
 @app.route('/api/leads/<path:raw_name>', methods=['OPTIONS'])
 def lead_options(raw_name):
     return '', 204
@@ -1678,20 +1730,29 @@ def llm_call(prompt, max_tokens=1500, search=False):
     anthropic_key = _dotenv('ANTHROPIC_API_KEY')
 
     if groq_key:
-        model = 'groq/compound' if search else 'llama-3.3-70b-versatile'
-        payload = {
-            'model': model,
-            'max_tokens': min(max_tokens, 8192),
-            'messages': [{'role': 'user', 'content': prompt}],
-        }
-        req = urllib.request.Request(
-            'https://api.groq.com/openai/v1/chat/completions',
-            data=json.dumps(payload).encode(),
-            headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groq_key},
-        )
-        with urllib.request.urlopen(req, timeout=300) as resp:
-            body = json.loads(resp.read())
-        return body['choices'][0]['message'].get('content') or ''
+        # Try compound-beta (web search) first; fall back to standard model if unavailable
+        models = ['compound-beta', 'llama-3.3-70b-versatile'] if search else ['llama-3.3-70b-versatile']
+        last_err = None
+        for model in models:
+            payload = {
+                'model': model,
+                'max_tokens': min(max_tokens, 8192),
+                'messages': [{'role': 'user', 'content': prompt}],
+            }
+            req = urllib.request.Request(
+                'https://api.groq.com/openai/v1/chat/completions',
+                data=json.dumps(payload).encode(),
+                headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groq_key},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=300) as resp:
+                    body = json.loads(resp.read())
+                return body['choices'][0]['message'].get('content') or ''
+            except Exception as e:
+                last_err = e
+                continue  # try next model
+        if last_err:
+            raise last_err
 
     if anthropic_key:
         payload = {
