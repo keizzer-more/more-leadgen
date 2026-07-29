@@ -187,10 +187,14 @@ def index():
 
 @app.route('/api/config')
 def get_config():
+    groq_key = _dotenv('GROQ_API_KEY')
     return jsonify({
         'vercel':         VERCEL,
         'cloud':          CLOUD,
         'writes_enabled': (not VERCEL) or CLOUD,
+        'groq_key_set':   bool(groq_key),
+        'groq_key_prefix': groq_key[:10] + '...' if groq_key else '',
+        'groq_key_len':   len(groq_key),
     })
 
 
@@ -297,7 +301,11 @@ def get_leads():
 
     filtered = leads
     if status and status != 'all':
-        filtered = [l for l in filtered if l.get('status') == status]
+        if ',' in status:
+            allowed = status.split(',')
+            filtered = [l for l in filtered if l.get('status') in allowed]
+        else:
+            filtered = [l for l in filtered if l.get('status') == status]
     if industry and industry != 'all':
         filtered = [l for l in filtered if l.get('industry') == industry]
     if tier and tier != 'all':
@@ -453,10 +461,32 @@ def update_lead(raw_name):
     if idx is None:
         return jsonify({'error': 'Not found'}), 404
     data = request.json or {}
+    prev_status = leads[idx].get('status', 'new')
     for field in ('status', 'notes', 'last_touch', 'linkedin_url', 'x_url', 'email'):
         if field in data:
             leads[idx][field] = data[field]
     save_leads(leads)
+
+    # Scoreboard integrity: booking via status change logs a call_booked engagement
+    # so week_scoreboard.calls_booked stays honest whichever path books the call.
+    if data.get('status') == 'booked' and prev_status != 'booked':
+        leads[idx]['last_touch'] = datetime.now().strftime('%Y-%m-%d')
+        save_leads(leads)
+        engs = load_engagements()
+        engs.append({
+            'id':            _new_engagement_id(),
+            'date':          datetime.now().strftime('%Y-%m-%d'),
+            'lead_name':     clean_name(leads[idx].get('name', '')),
+            'platform':      'linkedin',
+            'action_type':   'call_booked',
+            'post_url':      '',
+            'copy_used':     '',
+            'status':        'completed',
+            'executed':      True,
+            'lead_response': '',
+        })
+        save_engagements(engs)
+
     result = dict(leads[idx])
     result['name'] = clean_name(result.get('name', ''))
     return jsonify(result)
@@ -626,6 +656,10 @@ def get_engagements():
 READ_ONLY_ERROR = {'error': 'Read-only on Vercel. Run the app locally to save changes.'}
 
 
+def _new_engagement_id():
+    return datetime.now().strftime('%Y%m%d%H%M%S') + '-' + uuid.uuid4().hex[:6]
+
+
 @app.route('/api/engagements', methods=['POST'])
 def add_engagement():
     if VERCEL and not CLOUD:
@@ -633,6 +667,7 @@ def add_engagement():
     engs = load_engagements()
     data = request.json or {}
     entry = {
+        'id':            _new_engagement_id(),
         'date':          data.get('date', datetime.now().strftime('%Y-%m-%d')),
         'lead_name':     data.get('lead_name', ''),
         'platform':      data.get('platform', 'linkedin'),
@@ -654,19 +689,69 @@ def add_engagement():
         idx = next((i for i, l in enumerate(leads) if clean_name(l.get('name', '')) == lead_name), None)
         if idx is not None:
             leads[idx]['last_touch'] = entry['date']
-            if leads[idx].get('status', 'new') == 'new':
-                action = entry['action_type']
-                if action in ('comment', 'reply', 'dm', 'linkedin_connect'):
+            action = entry['action_type']
+            cur = leads[idx].get('status', 'new')
+            # Funnel auto-bump: logging the action moves the lead forward
+            if action == 'call_booked' and cur != 'converted':
+                leads[idx]['status'] = 'booked'
+                updated_status = 'booked'
+            elif action == 'dm' and cur in ('new', 'cold', 'priority', 'engaging', 'engaged', 'following'):
+                # Warmth is earned by responses, not by us sending a DM (Gabriel's rule)
+                resp_count = sum(1 for e in engs
+                                 if clean_name(e.get('lead_name', '')) == lead_name
+                                 and (e.get('lead_response') or '').strip())
+                if resp_count >= 2:
+                    leads[idx]['status'] = 'warm'
+                    updated_status = 'warm'
+            elif cur in ('new', 'cold'):
+                if action in ('comment', 'reply', 'linkedin_connect'):
                     leads[idx]['status'] = 'engaged'
+                    updated_status = 'engaged'
                 elif action in ('follow', 'like'):
                     leads[idx]['status'] = 'following'
-                updated_status = leads[idx]['status'] if leads[idx]['status'] != 'new' else None
+                    updated_status = 'following'
             save_leads(leads)
 
     result = dict(entry)
     if updated_status:
         result['lead_status_updated'] = updated_status
     return jsonify(result), 201
+
+
+@app.route('/api/engagements/<path:eng_id>', methods=['PATCH', 'OPTIONS'])
+def update_engagement(eng_id):
+    """Record a lead's reply on an engagement. 2+ replies auto-bumps the lead to warm."""
+    if request.method == 'OPTIONS':
+        return '', 204
+    if VERCEL and not CLOUD:
+        return jsonify(READ_ONLY_ERROR), 403
+    engs = load_engagements()
+    # Old engagements may have no id — only match entries that carry one
+    idx = next((i for i, e in enumerate(engs) if e.get('id') and e.get('id') == eng_id), None)
+    if idx is None:
+        return jsonify({'error': 'Not found'}), 404
+    data = request.json or {}
+    if 'lead_response' in data:
+        engs[idx]['lead_response'] = data['lead_response']
+    save_engagements(engs)
+    result = dict(engs[idx])
+
+    # Warmth rule (Gabriel): 2+ replies back = warm enough for a personalized DM
+    lead_name = clean_name(engs[idx].get('lead_name', ''))
+    if lead_name:
+        responses = sum(
+            1 for e in engs
+            if clean_name(e.get('lead_name', '')) == lead_name and (e.get('lead_response') or '').strip()
+        )
+        if responses >= 2:
+            leads = load_leads()
+            lidx = next((i for i, l in enumerate(leads) if clean_name(l.get('name', '')) == lead_name), None)
+            if lidx is not None and leads[lidx].get('status', 'new') in ('new', 'cold', 'engaging', 'engaged', 'following', 'priority'):
+                leads[lidx]['status'] = 'warm'
+                leads[lidx]['last_touch'] = datetime.now().strftime('%Y-%m-%d')
+                save_leads(leads)
+                result['lead_status_updated'] = 'warm'
+    return jsonify(result)
 
 
 @app.route('/api/focus')
@@ -676,7 +761,18 @@ def get_focus():
     plus a few untouched Tier 1 'new' leads to keep top of funnel moving."""
     leads = load_leads()
     today = date.today()
-    FOCUS_ORDER = {'warm': 0, 'priority': 1, 'engaged': 2, 'following': 3}
+    FOCUS_ORDER = {'hot': 0, 'warm': 1, 'priority': 2, 'engaging': 3, 'engaged': 3, 'following': 4}
+
+    # Warmth per lead (Gabriel's rule: 2-3 interactions with a response = DM-ready)
+    engs = load_engagements()
+    touches, responses = Counter(), Counter()
+    for e in engs:
+        n = clean_name(e.get('lead_name', ''))
+        if not n:
+            continue
+        touches[n] += 1
+        if (e.get('lead_response') or '').strip():
+            responses[n] += 1
 
     active = []
     for l in leads:
@@ -686,6 +782,9 @@ def get_focus():
                 item = dict(l)
                 item['name'] = clean_name(item.get('name', ''))
                 item['days_since_touch'] = d if d is not None else 999
+                item['touches'] = touches.get(item['name'], 0)
+                item['responses'] = responses.get(item['name'], 0)
+                item['dm_ready'] = responses.get(item['name'], 0) >= 2
                 active.append(item)
 
     active.sort(key=lambda l: (FOCUS_ORDER.get(l['status'], 9), -l['days_since_touch'], -(2 - min(l.get('tier') or 3, 3))))
@@ -734,7 +833,20 @@ def get_analytics():
     found_this_week = sum(c for d, c in date_counts.items() if d >= week_ago)
     engs_this_week  = sum(c for d, c in eng_by_date.items() if d and d >= week_ago)
 
+    # This week's scoreboard: the actions that actually move leads toward a call
+    week_actions = [e for e in engs if (e.get('date') or '') >= week_ago]
+    week_scoreboard = {
+        'comments':     sum(1 for e in week_actions if e.get('action_type') in ('comment', 'reply')),
+        'connects':     sum(1 for e in week_actions if e.get('action_type') == 'linkedin_connect'),
+        'follows':      sum(1 for e in week_actions if e.get('action_type') == 'follow'),
+        'dms':          sum(1 for e in week_actions if e.get('action_type') == 'dm'),
+        'calls_booked': sum(1 for e in week_actions if e.get('action_type') == 'call_booked'),
+        'responses':    sum(1 for e in week_actions if (e.get('lead_response') or '').strip()),
+    }
+
     return jsonify({
+        'week_scoreboard': week_scoreboard,
+        'by_status': dict(status_counts),
         'totals': {
             'found_this_week':   found_this_week,
             'engs_this_week':    engs_this_week,
@@ -1783,6 +1895,8 @@ VOICE_RULES = """You write social posts as Keizzer Alvarez, founder of More (a s
 - No hashtags. No emojis. No fake inspiration ("so powerful", "love this").
 - ZERO pitching. Never mention More, staffing services, or anything salesy. The post seeds ideas, it never sells.
 - LinkedIn post structure: open with a specific observation or moment (never "Today I want to talk about"), short paragraphs of 1-3 lines, the non-obvious thing about it, end with a real question that earns a reply.
+- Keep LinkedIn posts SHORT. Under 150 words. Long posts read as AI slop and perform worse.
+- The post must sound like a real practitioner's firsthand experience, never generic advice. Keizzer has a front-row seat to founders' hiring pain; write from that seat.
 - X posts: single punch. One sharp idea each. 1-3 sentences, under 250 characters. Formats: hot take ("Most X are wrong about Y. The real thing."), observation ("What I keep seeing. Short conclusion."), or question ("Setup. Uncomfortable question.").
 Audience: founders and COOs at growing companies (15-40 people) dealing with hiring struggles, team scaling, remote ops, overhead costs."""
 
@@ -1827,6 +1941,57 @@ def _liked_style_block():
         "\n\nPosts Keizzer has hearted. Study them: sentence rhythm, structure, energy, how they open and close. "
         "Match this style closely:\n\"\"\"\n" + "\n---\n".join(examples) + "\n\"\"\""
     )
+
+
+POSITIONING_BRIEF = """More Staffing positioning (this is your WORLDVIEW and LENS — never the message of a comment):
+- Category: offshore staffing PARTNER, the opposite of transactional place-and-leave staffing.
+- Core belief: most offshore staffing fails because the provider places a hire and moves on; the person is left alone, disengages, and churns. Care and career support drive retention; retention builds teams that grow with the business. "Great teams are built, not placed."
+- Boundary: the client owns the work, results, KPIs, and the person's growth in the role. More owns the people-side (engagement, community, career support).
+- The audience (People-First Operators, $10-20M+ founders and department heads): margins squeezed, teams stretched, burned by freelancers or cheap offshore attempts, afraid of being the bottleneck. Their words: "reliable", "I don't want to babysit", "my team is stretched", "I tried offshore before and it was a headache". Words that land: reliable, competent, handled, partner, stability. Words that repel: cheap, low-cost, budget.
+- Relevant firsthand truths Keizzer can draw on: retention beats replacement; isolation is why remote hires quit; vetting rigor beats posting-and-praying; transparent pricing means the talent is paid fairly; the first weeks after placement decide everything; Philippines talent depth in ops/CS/finance/creative roles."""
+
+COMMENT_RULES = """You write LinkedIn/X COMMENTS as Keizzer Alvarez, founder-side operator at More (offshore staffing partner). Hard rules:
+- ZERO pitching. Never mention More, staffing services, or offer help. A comment that smells like selling is a failure. The positioning below is your lens for WHAT PERSPECTIVE to bring, never the content of the comment.
+- Add something real: a firsthand observation, a non-obvious distinction, or a question that earns a reply. Never "Great post!", never empty agreement, never summarize their post back to them.
+- No em dashes. Never start with "I". No hashtags. No @mentioning the poster. No "As a [title]".
+- Sound like a person wrote it in 90 seconds. Direct, warm, founder-to-founder.
+- LinkedIn: 2-4 sentences max. X: 1-2 sentences, under 250 characters.
+- Exception on hiring posts: adding useful info about talent (e.g. "Manila has a deep pool of designers worth tapping") is allowed because it helps them, but still no mention of More.
+- Questions must be specific enough that the poster can answer in one sentence."""
+
+
+@app.route('/api/social/comment', methods=['POST'])
+def generate_comment():
+    data = request.json or {}
+    post_text = (data.get('post_text') or '').strip()
+    direction = (data.get('direction') or '').strip()
+    platform  = data.get('platform', 'linkedin')
+    if not post_text:
+        return jsonify({'error': 'Paste the post you want to comment on first.'}), 400
+
+    prompt = (
+        COMMENT_RULES
+        + '\n\n' + POSITIONING_BRIEF
+        + '\n\nThe prospect\'s ' + ('LinkedIn' if platform == 'linkedin' else 'X') + ' post:\n"""\n' + post_text[:3000] + '\n"""\n'
+        + ('\nKeizzer\'s direction for this comment: ' + direction + '\n' if direction else '')
+        + '\nWrite 3 DIFFERENT comment options for this post. Vary the approach across the three: one perspective/observation, '
+        'one that relates a firsthand pattern, one that ends with a reply-earning question (adapt if the direction demands otherwise). '
+        'Each must follow every rule above.\n\n'
+        'Return ONLY valid JSON, no markdown fences: '
+        '{"comments": ["comment 1", "comment 2", "comment 3"], '
+        '"angle_note": "one sentence on which option is strongest for this post and why"}'
+    )
+
+    try:
+        result = _extract_json(llm_call(prompt, max_tokens=900))
+        comments = [c for c in result.get('comments', []) if c and isinstance(c, str)]
+        if not comments:
+            return jsonify({'error': 'No comments returned — try again.'}), 500
+        return jsonify({'comments': comments[:3], 'angle_note': result.get('angle_note', '')})
+    except RuntimeError as e:
+        return jsonify({'error': str(e)}), 500
+    except Exception as e:
+        return jsonify({'error': 'Comment generation failed: ' + str(e)}), 500
 
 
 @app.route('/api/social/generate', methods=['POST'])
